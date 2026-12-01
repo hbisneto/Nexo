@@ -65,6 +65,15 @@ class DatabaseHelper(context: Context) :
             // Migração incremental: apenas adiciona o módulo de medicamentos.
             criarEstruturaMedicamentos(db)
         }
+        if (oldVersion < 5) {
+            // Novos campos: referência e similar (booleanos opcionais)
+            try {
+                db.execSQL("ALTER TABLE medicamentos ADD COLUMN referencia INTEGER CHECK (referencia IS NULL OR referencia IN (0, 1))")
+            } catch (_: Exception) { /* coluna já existe */ }
+            try {
+                db.execSQL("ALTER TABLE medicamentos ADD COLUMN similar INTEGER CHECK (similar IS NULL OR similar IN (0, 1))")
+            } catch (_: Exception) { /* coluna já existe */ }
+        }
     }
 
     /* =========================================================
@@ -247,6 +256,8 @@ class DatabaseHelper(context: Context) :
                 unidade TEXT,
                 forma_farmaceutica TEXT,
                 generico INTEGER CHECK (generico IS NULL OR generico IN (0, 1)),
+                referencia INTEGER CHECK (referencia IS NULL OR referencia IN (0, 1)),
+                similar INTEGER CHECK (similar IS NULL OR similar IN (0, 1)),
                 validade TEXT,
                 observacoes TEXT,
                 origem TEXT NOT NULL CHECK (origem IN ('local', 'importado')),
@@ -293,6 +304,8 @@ class DatabaseHelper(context: Context) :
                 OR NEW.unidade IS NOT OLD.unidade
                 OR NEW.forma_farmaceutica IS NOT OLD.forma_farmaceutica
                 OR NEW.generico IS NOT OLD.generico
+                OR NEW.referencia IS NOT OLD.referencia
+                OR NEW.similar IS NOT OLD.similar
                 OR NEW.validade IS NOT OLD.validade
                 OR NEW.observacoes IS NOT OLD.observacoes
                 OR NEW.atualizado_em IS NOT OLD.atualizado_em
@@ -319,7 +332,11 @@ class DatabaseHelper(context: Context) :
             val i = c.getColumnIndexOrThrow(col)
             return if (c.isNull(i)) null else c.getString(i)
         }
-        val iGenerico = c.getColumnIndexOrThrow("generico")
+        fun booleanoOuNulo(col: String): Boolean? {
+            val i = c.getColumnIndex(col)
+            if (i < 0 || c.isNull(i)) return null
+            return c.getInt(i) == 1
+        }
         val iImportado = c.getColumnIndexOrThrow("importado_em")
         return Medicamento(
             uuid = c.getString(c.getColumnIndexOrThrow("uuid")),
@@ -329,7 +346,9 @@ class DatabaseHelper(context: Context) :
             concentracao = texto("concentracao"),
             unidade = texto("unidade"),
             formaFarmaceutica = texto("forma_farmaceutica"),
-            generico = if (c.isNull(iGenerico)) null else c.getInt(iGenerico) == 1,
+            generico = booleanoOuNulo("generico"),
+            referencia = booleanoOuNulo("referencia"),
+            similar = booleanoOuNulo("similar"),
             validade = texto("validade"),
             observacoes = texto("observacoes"),
             origem = c.getString(c.getColumnIndexOrThrow("origem")),
@@ -354,6 +373,8 @@ class DatabaseHelper(context: Context) :
         put("unidade", e.unidade)
         put("forma_farmaceutica", e.formaFarmaceutica)
         if (e.generico == null) putNull("generico") else put("generico", if (e.generico) 1 else 0)
+        if (e.referencia == null) putNull("referencia") else put("referencia", if (e.referencia) 1 else 0)
+        if (e.similar == null) putNull("similar") else put("similar", if (e.similar) 1 else 0)
         put("validade", e.validade)
         put("observacoes", e.observacoes)
     }
@@ -404,6 +425,8 @@ class DatabaseHelper(context: Context) :
             unidade = e.unidade,
             formaFarmaceutica = e.formaFarmaceutica,
             generico = e.generico,
+            referencia = e.referencia,
+            similar = e.similar,
             validade = e.validade,
             observacoes = e.observacoes,
             origem = MedicamentoValidator.ORIGEM_LOCAL,
@@ -463,6 +486,8 @@ class DatabaseHelper(context: Context) :
                 unidade = e.unidade,
                 formaFarmaceutica = e.formaFarmaceutica,
                 generico = e.generico,
+                referencia = e.referencia,
+                similar = e.similar,
                 validade = e.validade,
                 observacoes = e.observacoes
             )
@@ -506,7 +531,7 @@ class DatabaseHelper(context: Context) :
 
     companion object {
         private const val DATABASE_NAME = "divergencias.db"
-        private const val DATABASE_VERSION = 4
+        private const val DATABASE_VERSION = 5
     }
 
     fun substituirDadosBackup(

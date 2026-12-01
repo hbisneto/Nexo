@@ -18,6 +18,8 @@ data class Medicamento(
     val unidade: String?,
     val formaFarmaceutica: String?,
     val generico: Boolean?,          // true = sim, false = não, null = não informado
+    val referencia: Boolean?,        // medicamento de referência
+    val similar: Boolean?,           // similar
     val validade: String?,           // data civil "AAAA-MM-DD", sem fuso
     val observacoes: String?,
     val origem: String,              // "local" ou "importado"
@@ -36,6 +38,8 @@ data class MedicamentoEntrada(
     val unidade: String?,
     val formaFarmaceutica: String?,
     val generico: Boolean?,
+    val referencia: Boolean?,
+    val similar: Boolean?,
     val validade: String?,
     val observacoes: String?
 )
@@ -128,7 +132,10 @@ object MedicamentoValidator {
         if (erros.isNotEmpty()) return Resultado(null, erros)
 
         return Resultado(
-            MedicamentoEntrada(nome, laboratorio, principio, concentracao, unidade, forma, bruta.generico, validade, observacoes),
+            MedicamentoEntrada(
+                nome, laboratorio, principio, concentracao, unidade, forma,
+                bruta.generico, bruta.referencia, bruta.similar, validade, observacoes
+            ),
             emptyMap()
         )
     }

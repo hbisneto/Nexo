@@ -120,30 +120,115 @@
 /* Linhas de princípio ativo */
 .principio-row {
     display: grid;
-    grid-template-columns: 1fr 100px 90px auto;
+    grid-template-columns: 1fr 100px 90px 36px;
     gap: 8px;
-    align-items: start;
+    align-items: center;
 }
 
 @media (max-width: 575.98px) {
     .principio-row {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1fr 36px;
     }
     .principio-row .principio-nome {
         grid-column: 1 / -1;
     }
 }
 
-.principio-row .btn-remover-principio {
-    min-width: 38px;
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+/* Quantidade por forma */
+.quantidade-row {
+    display: grid;
+    grid-template-columns: 1fr 36px;
+    gap: 8px;
+    align-items: center;
+    max-width: 220px;
 }
 
-/* Checkboxes de formas */
-#grupoFormas .form-check {
+/* Botão remover unificado – discreto e alinhado */
+.btn-remover-linha {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.15rem;
+    line-height: 1;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-remover-linha:hover,
+.btn-remover-linha:focus {
+    color: #dc3545;
+    border-color: #dc3545;
+    background-color: rgba(220, 53, 69, 0.08);
+}
+
+.btn-remover-linha:focus-visible {
+    outline: 2px solid rgba(220, 53, 69, 0.35);
+    outline-offset: 1px;
+}
+
+/* Card de forma farmacêutica */
+.forma-item {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background-color: var(--bg-muted);
+}
+
+.forma-item .form-check {
     margin-bottom: 0;
 }
-#grupoFormas .form-check-label {
-    font-size: 0.9rem;
+
+.forma-item .form-check-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.forma-quantidades {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+}
+
+.forma-quantidades.d-none {
+    display: none !important;
+}
+
+.forma-quantidades-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+}
+
+.forma-quantidades-header .form-label {
+    margin-bottom: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.forma-quantidades-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+
+.forma-item .form-label-sm {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.forma-item .forma-via {
+    max-width: 240px;
 }

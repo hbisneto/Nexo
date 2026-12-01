@@ -67,8 +67,42 @@
                             <div class="col-12 col-md-6">
                                 <label for="campoLaboratorio" class="form-label">Laboratório</label>
                                 <input type="text" class="form-control" id="campoLaboratorio" name="laboratorio" maxlength="120"
-                                       aria-describedby="erro-laboratorio" autocomplete="off">
+                                       list="listaLaboratorios" aria-describedby="erro-laboratorio" autocomplete="off"
+                                       placeholder="Digite ou escolha um laboratório">
+                                <datalist id="listaLaboratorios">
+                                    <option value="EMS">
+                                    <option value="Medley">
+                                    <option value="Neo Química">
+                                    <option value="Eurofarma">
+                                    <option value="Aché">
+                                    <option value="Sanofi">
+                                    <option value="Pfizer">
+                                    <option value="Novartis">
+                                    <option value="Hypera Pharma">
+                                    <option value="Cristália">
+                                    <option value="Biolab">
+                                    <option value="Germed">
+                                    <option value="Legrand">
+                                    <option value="Sandoz">
+                                    <option value="Teuto">
+                                    <option value="União Química">
+                                    <option value="Prati-Donaduzzi">
+                                    <option value="Cimed">
+                                    <option value="Geolab">
+                                    <option value="Brainfarma">
+                                    <option value="Libbs">
+                                    <option value="Torrent">
+                                    <option value="Mantecorp">
+                                    <option value="Bayer">
+                                    <option value="GSK">
+                                    <option value="AstraZeneca">
+                                    <option value="Roche">
+                                    <option value="Merck">
+                                    <option value="Johnson & Johnson">
+                                    <option value="Abbott">
+                                </datalist>
                                 <div class="invalid-feedback" id="erro-laboratorio"></div>
+                                <div class="form-text">Pode digitar qualquer laboratório (não limitado à lista).</div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label for="campoGenerico" class="form-label">Genérico</label>
@@ -78,6 +112,21 @@
                                     <option value="nao">Não</option>
                                 </select>
                                 <div class="invalid-feedback" id="erro-generico"></div>
+                            </div>
+
+                            <!-- Referência / Similar -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label d-block">Categoria</label>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="campoReferencia" name="referencia">
+                                        <label class="form-check-label" for="campoReferencia">Medicamento de referência</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="campoSimilar" name="similar">
+                                        <label class="form-check-label" for="campoSimilar">Similar</label>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Princípios ativos (múltiplos) -->
@@ -90,16 +139,23 @@
                                 </div>
                                 <div id="listaPrincipios" class="d-flex flex-column gap-2"></div>
                                 <div class="invalid-feedback d-block" id="erro-principios"></div>
-                                <div class="form-text">Ex.: Paracetamol 500 mg + Pseudoefedrina 30 mg</div>
+                                <div class="form-text">
+                                    Com nome: <em>Paracetamol 500 mg + Cafeína 65 mg</em>.
+                                    Sem nome (só dose): <em>300 mg / 500 mg / 1 g</em>.
+                                </div>
                             </div>
 
-                            <!-- Formas farmacêuticas (checkboxes) -->
+                            <!-- Formas farmacêuticas + quantidades por forma -->
                             <div class="col-12">
                                 <label class="form-label">Formas farmacêuticas</label>
-                                <div id="grupoFormas" class="row g-2">
-                                    <!-- preenchido via JS -->
+                                <div id="grupoFormas" class="d-flex flex-column gap-2">
+                                    <!-- preenchido via JS: cada forma com checkbox e, se marcada, quantidades dinâmicas -->
                                 </div>
                                 <div class="invalid-feedback d-block" id="erro-formas"></div>
+                                <div class="form-text">
+                                    Marque a forma para informar via de administração, concentrações (mg, mcg, mL, %) e embalagens.
+                                    Ex.: Comprimido oral — 200 mg, 400 mg · emb. 10, 30.
+                                </div>
                             </div>
 
                             <div class="col-12 col-md-6">

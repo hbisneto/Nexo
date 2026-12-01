@@ -105,6 +105,8 @@ class MedicamentosBridge(private val database: DatabaseHelper) {
             unidade = o.textoOuNulo("unidade"),
             formaFarmaceutica = o.textoOuNulo("forma_farmaceutica"),
             generico = o.booleanoOuNulo("generico"),
+            referencia = o.booleanoOuNulo("referencia"),
+            similar = o.booleanoOuNulo("similar"),
             validade = o.textoOuNulo("validade"),
             observacoes = o.textoOuNulo("observacoes")
         )
@@ -136,6 +138,8 @@ class MedicamentosBridge(private val database: DatabaseHelper) {
         .put("unidade", m.unidade ?: JSONObject.NULL)
         .put("forma_farmaceutica", m.formaFarmaceutica ?: JSONObject.NULL)
         .put("generico", m.generico ?: JSONObject.NULL)
+        .put("referencia", m.referencia ?: JSONObject.NULL)
+        .put("similar", m.similar ?: JSONObject.NULL)
         .put("validade", m.validade ?: JSONObject.NULL)
         .put("observacoes", m.observacoes ?: JSONObject.NULL)
         .put("origem", m.origem)

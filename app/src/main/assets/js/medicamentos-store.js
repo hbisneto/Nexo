@@ -34,8 +34,11 @@
     };
     const CAMPOS_TEXTO = ["nome", "laboratorio", "principio_ativo", "concentracao",
         "unidade", "forma_farmaceutica", "validade", "observacoes"];
-    // Campos legados + novos (principios/formas são arrays e tratados à parte)
-    const CAMPOS_DADOS = CAMPOS_TEXTO.concat(["generico", "principios", "formas"]);
+    // Campos legados + novos (arrays e booleanos tratados à parte)
+    const CAMPOS_DADOS = CAMPOS_TEXTO.concat([
+        "generico", "referencia", "similar",
+        "principios", "formas", "detalhes_por_forma"
+    ]);
 
     const REGEX_CONCENTRACAO = /^\d{1,9}([.,]\d{1,6})?$/;
     const REGEX_DATA = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -69,6 +72,14 @@
         if (origem.generico === undefined || origem.generico === null) v.generico = null;
         else if (typeof origem.generico === "boolean") v.generico = origem.generico;
         else { campos.generico = "Valor inválido."; v.generico = null; }
+
+        if (origem.referencia === undefined || origem.referencia === null) v.referencia = null;
+        else if (typeof origem.referencia === "boolean") v.referencia = origem.referencia;
+        else { campos.referencia = "Valor inválido."; v.referencia = null; }
+
+        if (origem.similar === undefined || origem.similar === null) v.similar = null;
+        else if (typeof origem.similar === "boolean") v.similar = origem.similar;
+        else { campos.similar = "Valor inválido."; v.similar = null; }
 
         if (!campos.nome) {
             if (v.nome === null) campos.nome = "Informe o nome do medicamento.";
@@ -119,6 +130,41 @@
             v.formas = [];
         }
 
+        // detalhes_por_forma: { "Comprimido": { via, concentracoes:[], embalagens:[] } }
+        if (origem.detalhes_por_forma && typeof origem.detalhes_por_forma === "object" && !Array.isArray(origem.detalhes_por_forma)) {
+            const dpf = {};
+            Object.keys(origem.detalhes_por_forma).forEach(function (forma) {
+                const d = origem.detalhes_por_forma[forma] || {};
+                const concentracoes = Array.isArray(d.concentracoes)
+                    ? d.concentracoes.filter(function (q) { return q != null && String(q).trim() !== ""; }).map(function (q) { return String(q).trim(); })
+                    : [];
+                const embalagens = Array.isArray(d.embalagens)
+                    ? d.embalagens.filter(function (q) { return q != null && String(q).trim() !== ""; }).map(function (q) { return String(q).trim(); })
+                    : [];
+                const via = (d.via && String(d.via).trim()) ? String(d.via).trim() : null;
+                dpf[forma] = { via: via, concentracoes: concentracoes, embalagens: embalagens };
+            });
+            v.detalhes_por_forma = dpf;
+        } else if (origem.quantidades_por_forma && typeof origem.quantidades_por_forma === "object" && !Array.isArray(origem.quantidades_por_forma)) {
+            // Compatibilidade: quantidades_por_forma antigo
+            const dpf = {};
+            Object.keys(origem.quantidades_por_forma).forEach(function (forma) {
+                const arr = origem.quantidades_por_forma[forma];
+                const embalagens = Array.isArray(arr)
+                    ? arr.filter(function (q) { return q != null && String(q).trim() !== ""; }).map(function (q) { return String(q).trim(); })
+                    : [];
+                dpf[forma] = { via: null, concentracoes: [], embalagens: embalagens };
+            });
+            v.detalhes_por_forma = dpf;
+        } else if (Array.isArray(origem.quantidades) && origem.quantidades.length) {
+            const limpos = origem.quantidades
+                .filter(function (q) { return q != null && String(q).trim() !== ""; })
+                .map(function (q) { return String(q).trim(); });
+            v.detalhes_por_forma = limpos.length ? { "Comprimido": { via: null, concentracoes: [], embalagens: limpos } } : {};
+        } else {
+            v.detalhes_por_forma = {};
+        }
+
         // Validação opcional de cada princípio
         v.principios.forEach(function (p, i) {
             if (p.concentracao && !REGEX_CONCENTRACAO.test(p.concentracao)) {
@@ -159,6 +205,10 @@
         CAMPOS_DADOS.forEach(function (c) {
             if (c === "principios" || c === "formas") {
                 saida[c] = Array.isArray(origem[c]) ? origem[c] : (origem[c] == null ? [] : origem[c]);
+            } else if (c === "detalhes_por_forma") {
+                saida[c] = (origem[c] && typeof origem[c] === "object" && !Array.isArray(origem[c]))
+                    ? origem[c]
+                    : {};
             } else {
                 saida[c] = origem[c] === undefined ? null : origem[c];
             }
@@ -361,6 +411,9 @@
             const va = a[c], vb = b[c];
             if (Array.isArray(va) || Array.isArray(vb)) {
                 return JSON.stringify(va || []) === JSON.stringify(vb || []);
+            }
+            if (c === "detalhes_por_forma" || (va && typeof va === "object") || (vb && typeof vb === "object")) {
+                return JSON.stringify(va || {}) === JSON.stringify(vb || {});
             }
             return va === vb;
         });
