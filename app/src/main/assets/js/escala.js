@@ -380,18 +380,24 @@ function renderizarCards() {
             const badge = document.createElement("span");
             badge.className = "badge " + (
                 info.tipo === "folga" ? "badge-tipo-folga" :
-                info.tipo === "inter" ? "badge-tipo-inter" : "badge-tipo-normal"
+                info.tipo === "inter" ? "badge-tipo-inter" : 
+                info.tipo === "Ferias" ? "badge-tipo-ferias" :
+                info.tipo === "Em evento" ? "badge-tipo-em-evento" :
+                info.tipo === "Externo" ? "badge-tipo-externo" :
+                info.tipo === "Licença" ? "badge-tipo-licenca" : 
+                "badge-tipo-normal"
             );
             badge.textContent = info.tipo === "folga" ? "FOLGA" :
-                info.tipo === "inter" ? "INTER" : "NORMAL";
+                info.tipo === "inter" ? "INTER" : info.tipo === "Ferias" ? "FÉRIAS" : info.tipo === "Em evento" ? "EM EVENTO" : info.tipo === "Externo" ? "EXTERNO" : info.tipo === "Licença" ? "LICENÇA" : "NORMAL";
+                
 
             // Coluna 3 – Select do tipo
             const selTipo = document.createElement("select");
             selTipo.className = "form-select form-select-sm";
-            ["normal", "folga", "inter"].forEach(t => {
+            ["normal", "folga", "inter", "Ferias", "Em evento", "Externo", "Licença"].forEach(t => {
                 const o = document.createElement("option");
                 o.value = t;
-                o.textContent = t === "normal" ? "Normal" : t === "folga" ? "Folga" : "Inter";
+                o.textContent = t === "normal" ? "Normal" : t === "folga" ? "Folga" : t === "inter" ? "Inter" : t === "Ferias" ? "Férias" : t === "Em evento" ? "Em Evento" : t === "Externo" ? "Externo" : "Licença";
                 if (t === info.tipo) o.selected = true;
                 selTipo.appendChild(o);
             });
@@ -419,9 +425,14 @@ function renderizarCards() {
                 };
                 badge.className = "badge " + (
                     tipo === "folga" ? "badge-tipo-folga" :
-                    tipo === "inter" ? "badge-tipo-inter" : "badge-tipo-normal"
+                    tipo === "inter" ? "badge-tipo-inter" : 
+                    tipo === "Ferias" ? "badge-tipo-ferias" : 
+                    tipo === "Em evento" ? "badge-tipo-em-evento" : 
+                    tipo === "Externo" ? "badge-tipo-externo" : 
+                    tipo === "Licença" ? "badge-tipo-licenca" : 
+                    "badge-tipo-normal"
                 );
-                badge.textContent = tipo === "folga" ? "FOLGA" : tipo === "inter" ? "INTER" : "NORMAL";
+                badge.textContent = tipo === "folga" ? "FOLGA" : tipo === "inter" ? "INTER" : tipo === "Ferias" ? "FÉRIAS" : tipo === "Em evento" ? "EM EVENTO" : tipo === "Externo" ? "EXTERNO" : tipo === "Licença" ? "LICENÇA" : "NORMAL";
                 inpEnt.disabled = tipo === "folga";
                 inpSai.disabled = tipo === "folga";
             };
@@ -794,7 +805,8 @@ function gerarCanvasEscala(dados) {
 
     ctx.fillStyle = "#f3f5f7";
     ctx.fillRect(0, 0, largura, altura);
-    ctx.fillStyle = "#b6202f";
+    // ctx.fillStyle = "#b6202f";
+    ctx.fillStyle = `var(--accent)`
     ctx.fillRect(0, 0, largura, margem + altCab - 18);
 
     ctx.fillStyle = "#fff";
