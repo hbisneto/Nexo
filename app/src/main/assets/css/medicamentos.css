@@ -116,3 +116,34 @@
 .form-text {
     color: var(--text-muted);
 }
+
+/* Linhas de princípio ativo */
+.principio-row {
+    display: grid;
+    grid-template-columns: 1fr 100px 90px auto;
+    gap: 8px;
+    align-items: start;
+}
+
+@media (max-width: 575.98px) {
+    .principio-row {
+        grid-template-columns: 1fr 1fr;
+    }
+    .principio-row .principio-nome {
+        grid-column: 1 / -1;
+    }
+}
+
+.principio-row .btn-remover-principio {
+    min-width: 38px;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+/* Checkboxes de formas */
+#grupoFormas .form-check {
+    margin-bottom: 0;
+}
+#grupoFormas .form-check-label {
+    font-size: 0.9rem;
+}

@@ -20,7 +20,9 @@
     const tituloFormEl = $("tituloForm");
     const erroFormEl = $("erroForm");
     const btnSalvar = $("btnSalvar");
-    const selectUnidade = $("campoUnidade");
+    const listaPrincipiosEl = $("listaPrincipios");
+    const btnAddPrincipio = $("btnAddPrincipio");
+    const grupoFormasEl = $("grupoFormas");
 
     const corpoDetalhes = $("corpoDetalhes");
     const btnDetEditar = $("btnDetEditar");
@@ -32,18 +34,21 @@
     const modalForm = new bootstrap.Modal(modalFormEl);
     const modalDetalhes = new bootstrap.Modal(modalDetalhesEl);
 
-    // campo da API (snake_case) -> elemento do formulário
+    // Campos simples do formulário
     const CAMPOS = {
         nome: $("campoNome"),
         laboratorio: $("campoLaboratorio"),
-        principio_ativo: $("campoPrincipio"),
-        concentracao: $("campoConcentracao"),
-        unidade: selectUnidade,
-        forma_farmaceutica: $("campoForma"),
         generico: $("campoGenerico"),
         validade: $("campoValidade"),
         observacoes: $("campoObservacoes")
     };
+
+    // Formas farmacêuticas disponíveis (checkboxes)
+    const FORMAS_DISPONIVEIS = [
+        "Comprimido", "Cápsula", "Xarope", "Gotas", "Solução oral",
+        "Suspensão oral", "Creme", "Pomada", "Gel",
+        "Solução injetável", "Colírio", "Spray nasal", "Supositório"
+    ];
 
     let registros = [];
     let editandoUuid = null;
@@ -82,7 +87,35 @@
         return g === true ? "Sim" : g === false ? "Não" : "Não informado";
     }
 
+    function formatarPrincipio(p) {
+        if (!p || !p.nome) return "";
+        const dose = p.concentracao
+            ? (p.concentracao + (p.unidade ? " " + p.unidade : ""))
+            : "";
+        return dose ? (p.nome + " " + dose) : p.nome;
+    }
+
+    function textoPrincipios(m) {
+        if (Array.isArray(m.principios) && m.principios.length) {
+            return m.principios.map(formatarPrincipio).filter(Boolean).join(" + ");
+        }
+        // compatibilidade com cadastros antigos
+        if (m.principio_ativo) {
+            const dose = m.concentracao
+                ? (m.concentracao + (m.unidade ? " " + m.unidade : ""))
+                : "";
+            return dose ? (m.principio_ativo + " " + dose) : m.principio_ativo;
+        }
+        return "";
+    }
+
+    function textoFormas(m) {
+        if (Array.isArray(m.formas) && m.formas.length) return m.formas.join(", ");
+        return m.forma_farmaceutica || "";
+    }
+
     function concentracaoCompleta(m) {
+        // mantido para compatibilidade
         return m.concentracao ? m.concentracao + (m.unidade ? " " + m.unidade : "") : "";
     }
 
@@ -133,7 +166,13 @@
         const termos = normalizar(buscaEl.value).split(/\s+/).filter(Boolean);
         if (termos.length === 0) return registros;
         return registros.filter(function (m) {
-            const alvo = normalizar([m.nome, m.laboratorio, m.principio_ativo].join(" "));
+            const alvo = normalizar([
+                m.nome,
+                m.laboratorio,
+                textoPrincipios(m),
+                textoFormas(m),
+                m.principio_ativo || ""
+            ].join(" "));
             return termos.every(function (t) { return alvo.indexOf(t) >= 0; });
         });
     }
@@ -148,7 +187,7 @@
 
         card.appendChild(el("div", "medicamento-nome", m.nome));
 
-        const partes = [m.laboratorio, m.principio_ativo, concentracaoCompleta(m), m.forma_farmaceutica]
+        const partes = [m.laboratorio, textoPrincipios(m), textoFormas(m)]
             .filter(function (p) { return p; });
         if (partes.length) card.appendChild(el("div", "medicamento-meta", partes.join(" · ")));
 
@@ -231,57 +270,209 @@
         return true;
     }
 
-    /* ---------- formulário ---------- */
+    /* ---------- formulário (princípios + formas) ---------- */
 
     function limparErrosForm() {
-        erroFormEl.textContent = "";
-        erroFormEl.classList.add("d-none");
+        if (erroFormEl) {
+            erroFormEl.textContent = "";
+            erroFormEl.classList.add("d-none");
+        }
         Object.keys(CAMPOS).forEach(function (c) {
+            if (!CAMPOS[c]) return;
             CAMPOS[c].classList.remove("is-invalid");
             CAMPOS[c].removeAttribute("aria-invalid");
             const fb = $("erro-" + c);
             if (fb) fb.textContent = "";
         });
+        const ep = $("erro-principios");
+        if (ep) ep.textContent = "";
+        const ef = $("erro-formas");
+        if (ef) ef.textContent = "";
     }
 
     function mostrarErrosCampos(campos) {
         let primeiro = null;
         Object.keys(CAMPOS).forEach(function (c) {
-            if (!campos[c]) return;
+            if (!campos[c] || !CAMPOS[c]) return;
             CAMPOS[c].classList.add("is-invalid");
             CAMPOS[c].setAttribute("aria-invalid", "true");
-            $("erro-" + c).textContent = campos[c];
+            const fb = $("erro-" + c);
+            if (fb) fb.textContent = campos[c];
             if (!primeiro) primeiro = CAMPOS[c];
         });
+        if (campos.principios) {
+            const ep = $("erro-principios");
+            if (ep) ep.textContent = campos.principios;
+        }
+        if (campos.formas) {
+            const ef = $("erro-formas");
+            if (ef) ef.textContent = campos.formas;
+        }
         if (primeiro) primeiro.focus();
     }
 
     function mostrarErroForm(texto) {
+        if (!erroFormEl) return;
         erroFormEl.textContent = texto;
         erroFormEl.classList.remove("d-none");
+    }
+
+    function montarGrupoFormas() {
+        grupoFormasEl.replaceChildren();
+        FORMAS_DISPONIVEIS.forEach(function (nome, i) {
+            const col = document.createElement("div");
+            col.className = "col-6 col-md-4 col-lg-3";
+            const id = "forma-" + i;
+            const wrap = document.createElement("div");
+            wrap.className = "form-check";
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.className = "form-check-input";
+            cb.id = id;
+            cb.value = nome;
+            cb.name = "formas";
+            const lab = document.createElement("label");
+            lab.className = "form-check-label";
+            lab.htmlFor = id;
+            lab.textContent = nome;
+            wrap.append(cb, lab);
+            col.appendChild(wrap);
+            grupoFormasEl.appendChild(col);
+        });
+    }
+
+    function criarLinhaPrincipio(dados) {
+        dados = dados || { nome: "", concentracao: "", unidade: "" };
+        const row = document.createElement("div");
+        row.className = "principio-row";
+
+        const inpNome = document.createElement("input");
+        inpNome.type = "text";
+        inpNome.className = "form-control principio-nome";
+        inpNome.placeholder = "Nome do princípio";
+        inpNome.maxLength = 120;
+        inpNome.value = dados.nome || "";
+        inpNome.autocomplete = "off";
+
+        const inpConc = document.createElement("input");
+        inpConc.type = "text";
+        inpConc.className = "form-control principio-conc";
+        inpConc.placeholder = "Ex.: 500";
+        inpConc.maxLength = 16;
+        inpConc.inputMode = "decimal";
+        inpConc.value = dados.concentracao || "";
+        inpConc.autocomplete = "off";
+
+        const selUn = document.createElement("select");
+        selUn.className = "form-select principio-unidade";
+        const optVazio = document.createElement("option");
+        optVazio.value = "";
+        optVazio.textContent = "—";
+        selUn.appendChild(optVazio);
+        S.UNIDADES.forEach(function (u) {
+            const o = document.createElement("option");
+            o.value = u;
+            o.textContent = u;
+            if (u === (dados.unidade || "")) o.selected = true;
+            selUn.appendChild(o);
+        });
+
+        const btnRem = document.createElement("button");
+        btnRem.type = "button";
+        btnRem.className = "btn btn-outline-danger btn-remover-principio";
+        btnRem.title = "Remover princípio ativo";
+        btnRem.setAttribute("aria-label", "Remover princípio ativo");
+        btnRem.textContent = "×";
+        btnRem.addEventListener("click", function () {
+            row.remove();
+            if (listaPrincipiosEl.children.length === 0) adicionarPrincipio();
+        });
+
+        row.append(inpNome, inpConc, selUn, btnRem);
+        return row;
+    }
+
+    function adicionarPrincipio(dados) {
+        listaPrincipiosEl.appendChild(criarLinhaPrincipio(dados));
+    }
+
+    function limparPrincipios() {
+        listaPrincipiosEl.replaceChildren();
+    }
+
+    function lerPrincipios() {
+        const itens = [];
+        listaPrincipiosEl.querySelectorAll(".principio-row").forEach(function (row) {
+            const nome = (row.querySelector(".principio-nome").value || "").trim();
+            const concentracao = (row.querySelector(".principio-conc").value || "").trim();
+            const unidade = row.querySelector(".principio-unidade").value || "";
+            if (!nome && !concentracao && !unidade) return;
+            itens.push({ nome: nome, concentracao: concentracao || null, unidade: unidade || null });
+        });
+        return itens;
+    }
+
+    function lerFormas() {
+        return Array.from(grupoFormasEl.querySelectorAll('input[type="checkbox"]:checked'))
+            .map(function (cb) { return cb.value; });
     }
 
     function preencherFormulario(m) {
         CAMPOS.nome.value = m ? m.nome : "";
         CAMPOS.laboratorio.value = m && m.laboratorio ? m.laboratorio : "";
-        CAMPOS.principio_ativo.value = m && m.principio_ativo ? m.principio_ativo : "";
-        CAMPOS.concentracao.value = m && m.concentracao ? m.concentracao : "";
-        CAMPOS.unidade.value = m && m.unidade ? m.unidade : "";
-        CAMPOS.forma_farmaceutica.value = m && m.forma_farmaceutica ? m.forma_farmaceutica : "";
         CAMPOS.generico.value = m ? (m.generico === true ? "sim" : m.generico === false ? "nao" : "") : "";
         CAMPOS.validade.value = m && m.validade ? m.validade : "";
         CAMPOS.observacoes.value = m && m.observacoes ? m.observacoes : "";
+
+        // Princípios ativos
+        limparPrincipios();
+        let principios = [];
+        if (m && Array.isArray(m.principios) && m.principios.length) {
+            principios = m.principios;
+        } else if (m && m.principio_ativo) {
+            // migração de cadastro antigo
+            principios = [{
+                nome: m.principio_ativo,
+                concentracao: m.concentracao || "",
+                unidade: m.unidade || ""
+            }];
+        }
+        if (principios.length === 0) principios = [{ nome: "", concentracao: "", unidade: "" }];
+        principios.forEach(function (p) { adicionarPrincipio(p); });
+
+        // Formas
+        const formasSel = new Set();
+        if (m && Array.isArray(m.formas) && m.formas.length) {
+            m.formas.forEach(function (f) { formasSel.add(f); });
+        } else if (m && m.forma_farmaceutica) {
+            formasSel.add(m.forma_farmaceutica);
+        }
+        grupoFormasEl.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+            cb.checked = formasSel.has(cb.value);
+        });
     }
 
     function lerFormulario() {
         const g = CAMPOS.generico.value;
+        const principios = lerPrincipios();
+        const formas = lerFormas();
+
+        // Campos legados (compatibilidade com store/Android e busca antiga)
+        const primeiro = principios[0] || {};
+        const principioJoin = principios.map(formatarPrincipio).filter(Boolean).join(" + ") || null;
+        const formaJoin = formas.length ? formas.join(", ") : null;
+
         return {
             nome: CAMPOS.nome.value,
             laboratorio: CAMPOS.laboratorio.value,
-            principio_ativo: CAMPOS.principio_ativo.value,
-            concentracao: CAMPOS.concentracao.value,
-            unidade: CAMPOS.unidade.value,
-            forma_farmaceutica: CAMPOS.forma_farmaceutica.value,
+            // novos
+            principios: principios,
+            formas: formas,
+            // legados (preenchidos a partir dos novos)
+            principio_ativo: primeiro.nome || principioJoin || null,
+            concentracao: primeiro.concentracao || null,
+            unidade: primeiro.unidade || null,
+            forma_farmaceutica: formaJoin,
             generico: g === "sim" ? true : g === "nao" ? false : null,
             validade: CAMPOS.validade.value,
             observacoes: CAMPOS.observacoes.value
@@ -352,9 +543,8 @@
         const dl = el("dl", "detalhes-medicamento");
         linhaDetalhe(dl, "Nome", m.nome);
         linhaDetalhe(dl, "Laboratório", m.laboratorio || "—");
-        linhaDetalhe(dl, "Princípio ativo", m.principio_ativo || "—");
-        linhaDetalhe(dl, "Concentração", concentracaoCompleta(m) || "—");
-        linhaDetalhe(dl, "Forma farmacêutica", m.forma_farmaceutica || "—");
+        linhaDetalhe(dl, "Princípios ativos", textoPrincipios(m) || "—");
+        linhaDetalhe(dl, "Formas farmacêuticas", textoFormas(m) || "—");
         linhaDetalhe(dl, "Genérico", rotuloGenerico(m.generico));
         linhaDetalhe(dl, "Validade", m.validade ? S.formatarDataCivil(m.validade) : "—");
         linhaDetalhe(dl, "Observações", m.observacoes || "—");
@@ -431,12 +621,8 @@
     /* ---------- eventos ---------- */
 
     function iniciar() {
-        S.UNIDADES.forEach(function (u) {
-            const o = document.createElement("option");
-            o.value = u;
-            o.textContent = u;
-            selectUnidade.appendChild(o);
-        });
+        montarGrupoFormas();
+        btnAddPrincipio.addEventListener("click", function () { adicionarPrincipio(); });
 
         btnNovo.addEventListener("click", function () { abrirFormulario(null, btnNovo); });
         formEl.addEventListener("submit", salvar);

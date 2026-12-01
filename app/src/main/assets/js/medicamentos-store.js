@@ -34,7 +34,8 @@
     };
     const CAMPOS_TEXTO = ["nome", "laboratorio", "principio_ativo", "concentracao",
         "unidade", "forma_farmaceutica", "validade", "observacoes"];
-    const CAMPOS_DADOS = CAMPOS_TEXTO.concat(["generico"]);
+    // Campos legados + novos (principios/formas são arrays e tratados à parte)
+    const CAMPOS_DADOS = CAMPOS_TEXTO.concat(["generico", "principios", "formas"]);
 
     const REGEX_CONCENTRACAO = /^\d{1,9}([.,]\d{1,6})?$/;
     const REGEX_DATA = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -95,6 +96,45 @@
         if (!campos.validade && v.validade !== null && !dataCivilValida(v.validade))
             campos.validade = "Data de validade inválida.";
 
+        // Novos campos (arrays) – normalização leve
+        if (Array.isArray(origem.principios)) {
+            v.principios = origem.principios
+                .filter(function (p) { return p && (p.nome || p.concentracao || p.unidade); })
+                .map(function (p) {
+                    return {
+                        nome: (p.nome || "").trim() || null,
+                        concentracao: (p.concentracao || "").trim() || null,
+                        unidade: (p.unidade || "").trim() || null
+                    };
+                });
+        } else {
+            v.principios = [];
+        }
+
+        if (Array.isArray(origem.formas)) {
+            v.formas = origem.formas
+                .filter(function (f) { return typeof f === "string" && f.trim(); })
+                .map(function (f) { return f.trim(); });
+        } else {
+            v.formas = [];
+        }
+
+        // Validação opcional de cada princípio
+        v.principios.forEach(function (p, i) {
+            if (p.concentracao && !REGEX_CONCENTRACAO.test(p.concentracao)) {
+                campos.principios = "Concentração inválida no princípio #" + (i + 1) + " (use números, ex.: 500 ou 2,5).";
+            }
+            if (p.unidade && UNIDADES.indexOf(p.unidade) < 0) {
+                campos.principios = "Unidade inválida no princípio #" + (i + 1) + ".";
+            }
+            if (p.concentracao && !p.unidade) {
+                campos.principios = "Informe a unidade da concentração no princípio #" + (i + 1) + ".";
+            }
+            if (!p.concentracao && p.unidade) {
+                campos.principios = "Informe a concentração ou remova a unidade no princípio #" + (i + 1) + ".";
+            }
+        });
+
         if (Object.keys(campos).length > 0) return { entrada: null, campos: campos };
         return { entrada: v, campos: {} };
     }
@@ -116,7 +156,13 @@
     function pegarDados(bruta) {
         const saida = {};
         const origem = bruta && typeof bruta === "object" ? bruta : {};
-        CAMPOS_DADOS.forEach(function (c) { saida[c] = origem[c] === undefined ? null : origem[c]; });
+        CAMPOS_DADOS.forEach(function (c) {
+            if (c === "principios" || c === "formas") {
+                saida[c] = Array.isArray(origem[c]) ? origem[c] : (origem[c] == null ? [] : origem[c]);
+            } else {
+                saida[c] = origem[c] === undefined ? null : origem[c];
+            }
+        });
         return saida;
     }
 
@@ -311,7 +357,13 @@
     }
 
     function iguaisDados(a, b) {
-        return CAMPOS_DADOS.every(function (c) { return a[c] === b[c]; });
+        return CAMPOS_DADOS.every(function (c) {
+            const va = a[c], vb = b[c];
+            if (Array.isArray(va) || Array.isArray(vb)) {
+                return JSON.stringify(va || []) === JSON.stringify(vb || []);
+            }
+            return va === vb;
+        });
     }
 
     const backendWeb = {

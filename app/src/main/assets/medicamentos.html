@@ -71,48 +71,6 @@
                                 <div class="invalid-feedback" id="erro-laboratorio"></div>
                             </div>
                             <div class="col-12 col-md-6">
-                                <label for="campoPrincipio" class="form-label">Princípio ativo</label>
-                                <input type="text" class="form-control" id="campoPrincipio" name="principio_ativo" maxlength="200"
-                                       aria-describedby="erro-principio_ativo" autocomplete="off">
-                                <div class="invalid-feedback" id="erro-principio_ativo"></div>
-                            </div>
-                            <div class="col-7 col-md-3">
-                                <label for="campoConcentracao" class="form-label">Concentração</label>
-                                <input type="text" class="form-control" id="campoConcentracao" name="concentracao" maxlength="16"
-                                       inputmode="decimal" placeholder="Ex.: 500 ou 2,5"
-                                       aria-describedby="erro-concentracao" autocomplete="off">
-                                <div class="invalid-feedback" id="erro-concentracao"></div>
-                            </div>
-                            <div class="col-5 col-md-3">
-                                <label for="campoUnidade" class="form-label">Unidade</label>
-                                <select class="form-select" id="campoUnidade" name="unidade" aria-describedby="erro-unidade">
-                                    <option value="">—</option>
-                                </select>
-                                <div class="invalid-feedback" id="erro-unidade"></div>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="campoForma" class="form-label">Forma farmacêutica</label>
-                                <input type="text" class="form-control" id="campoForma" name="forma_farmaceutica" maxlength="60"
-                                       list="listaFormas" placeholder="Selecione ou digite"
-                                       aria-describedby="erro-forma_farmaceutica" autocomplete="off">
-                                <datalist id="listaFormas">
-                                    <option value="Comprimido"></option>
-                                    <option value="Cápsula"></option>
-                                    <option value="Solução oral"></option>
-                                    <option value="Xarope"></option>
-                                    <option value="Suspensão oral"></option>
-                                    <option value="Gotas"></option>
-                                    <option value="Creme"></option>
-                                    <option value="Pomada"></option>
-                                    <option value="Gel"></option>
-                                    <option value="Solução injetável"></option>
-                                    <option value="Colírio"></option>
-                                    <option value="Spray nasal"></option>
-                                    <option value="Supositório"></option>
-                                </datalist>
-                                <div class="invalid-feedback" id="erro-forma_farmaceutica"></div>
-                            </div>
-                            <div class="col-12 col-md-6">
                                 <label for="campoGenerico" class="form-label">Genérico</label>
                                 <select class="form-select" id="campoGenerico" name="generico" aria-describedby="erro-generico">
                                     <option value="">Não informado</option>
@@ -121,6 +79,29 @@
                                 </select>
                                 <div class="invalid-feedback" id="erro-generico"></div>
                             </div>
+
+                            <!-- Princípios ativos (múltiplos) -->
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label mb-0">Princípios ativos</label>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnAddPrincipio">
+                                        + Adicionar princípio ativo
+                                    </button>
+                                </div>
+                                <div id="listaPrincipios" class="d-flex flex-column gap-2"></div>
+                                <div class="invalid-feedback d-block" id="erro-principios"></div>
+                                <div class="form-text">Ex.: Paracetamol 500 mg + Pseudoefedrina 30 mg</div>
+                            </div>
+
+                            <!-- Formas farmacêuticas (checkboxes) -->
+                            <div class="col-12">
+                                <label class="form-label">Formas farmacêuticas</label>
+                                <div id="grupoFormas" class="row g-2">
+                                    <!-- preenchido via JS -->
+                                </div>
+                                <div class="invalid-feedback d-block" id="erro-formas"></div>
+                            </div>
+
                             <div class="col-12 col-md-6">
                                 <label for="campoValidade" class="form-label">Validade</label>
                                 <input type="date" class="form-control" id="campoValidade" name="validade"
