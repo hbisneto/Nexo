@@ -5,7 +5,7 @@
 .medicamento-item {
     background-color: var(--bg-muted);
     border: 1px solid var(--border-color);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 14px;
     margin-bottom: 10px;
 }
@@ -93,28 +93,11 @@
     }
 }
 
-/* Campos do formulário no tema escuro/claro */
+/* Rótulos do formulário (placeholder, .form-text, estado inválido e
+   color-scheme dos inputs agora vêm de themes.css) */
 #formMedicamento .form-label {
     font-weight: 600;
     font-size: 0.9rem;
-}
-
-#formMedicamento .form-control::placeholder {
-    color: var(--input-placeholder);
-    opacity: 1;
-}
-
-#formMedicamento .form-control.is-invalid,
-#formMedicamento .form-select.is-invalid {
-    border-color: #dc3545;
-}
-
-[data-theme="dark"] #formMedicamento input[type="date"] {
-    color-scheme: dark;
-}
-
-.form-text {
-    color: var(--text-muted);
 }
 
 /* Linhas de princípio ativo */
@@ -163,20 +146,20 @@
 
 .btn-remover-linha:hover,
 .btn-remover-linha:focus {
-    color: #dc3545;
-    border-color: #dc3545;
-    background-color: rgba(220, 53, 69, 0.08);
+    color: var(--danger);
+    border-color: var(--danger);
+    background-color: rgba(var(--danger-rgb), 0.08);
 }
 
 .btn-remover-linha:focus-visible {
-    outline: 2px solid rgba(220, 53, 69, 0.35);
+    outline: 2px solid rgba(var(--danger-rgb), 0.35);
     outline-offset: 1px;
 }
 
 /* Card de forma farmacêutica */
 .forma-item {
     border: 1px solid var(--border-color);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     padding: 10px 12px;
     background-color: var(--bg-muted);
 }
@@ -194,10 +177,6 @@
     margin-top: 10px;
     padding-top: 10px;
     border-top: 1px solid var(--border-color);
-}
-
-.forma-quantidades.d-none {
-    display: none !important;
 }
 
 .forma-quantidades-header {

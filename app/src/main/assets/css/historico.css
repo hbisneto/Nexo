@@ -1,0 +1,15 @@
+/* =========================================================
+   HISTÓRICO – exclusivo da tela
+   ========================================================= */
+
+/* Botão dos 3 pontinhos (menu de opções de cada registro) */
+.triple-dots {
+    color: var(--text-primary) !important;
+    opacity: 0.85;
+}
+
+.triple-dots:hover,
+.triple-dots:focus {
+    color: var(--text-primary) !important;
+    opacity: 1;
+}

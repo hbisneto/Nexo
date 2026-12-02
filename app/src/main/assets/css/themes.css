@@ -1,77 +1,241 @@
-/* =========================================================
-   THEMES – Divergências
-   ========================================================= */
+/* =========================================================================
+   THEMES.CSS – Nexo · Design System (fonte única de estilos compartilhados)
+   =========================================================================
 
+   ORDEM DE CARGA (em todo HTML):
+       <script src="js/themes.js"></script>      ← síncrono, 1º do <head>
+       <link href="css/bootstrap.min.css">
+       <link href="css/themes.css">              ← este arquivo
+       <link href="css/<pagina>.css">            ← só o que é exclusivo da página
+
+   ÍNDICE
+     1. Tokens (tema claro = padrão)
+     2. Tokens (tema escuro) ← só sobrescreve tokens, nunca regras
+     3. Ponte Bootstrap  (--bs-* apontando para os tokens)
+     4. Base             (html/body, transição de tema, foco, navbar placeholder)
+     5. Layout           (container, cards estreitos)
+     6. Bootstrap tematizado (navbar, botões, tabs, card, form, list-group, modal)
+     7. Componentes compartilhados do app (painéis, valores, campos monetários)
+     8. Utilitários      (tons semânticos para badges/alertas)
+
+   REGRAS DA CASA
+     • Cor, raio, sombra, espaçamento e z-index SÓ entram via token (--*).
+       Nada de #hex solto em CSS de página.
+     • Tema escuro = redefinir tokens na seção 2. Se precisar de
+       `[data-theme="dark"] .classe { … }`, falta um token.
+     • Estilo usado por 2+ páginas mora aqui. CSS de página guarda apenas o
+       que é exclusivo daquela tela.
+     • Componentes criados por JS (alertas, toasts, modais…) devem consumir
+       tokens e os tons da seção 8; nunca cores literais.
+     • Por que não @layer? O bootstrap.min.css é carregado sem camada, e CSS
+       sem camada SEMPRE vence CSS em camada, invertendo todas as sobrescritas
+       abaixo. Só vale migrar junto com
+       `@import url("bootstrap.min.css") layer(bootstrap);`.
+   ========================================================================= */
+
+
+/* =========================================================================
+   1. TOKENS – tema claro (padrão)
+   ========================================================================= */
 :root {
-    /* Accent (cor de destaque) – padrão novo */
+    /* Accent – js/themes.js sobrescreve os três em tempo de execução.
+       Os valores abaixo valem para o accent padrão (#b6202f) e servem de
+       fallback caso o JS falhe. */
     --accent: #b6202f;
-    --accent-hover: #941925;
-    --accent-rgb: 0, 111, 131;
-    
-    /* Light mode (padrão) */
+    --accent-hover: #921a26;
+    --accent-rgb: 182, 32, 47;
+    --accent-contrast: #ffffff;
+
+    /* Superfícies */
     --bg-body: #f5f5f5;
     --bg-card: #ffffff;
     --bg-muted: #f8f9fa;
+
+    /* Texto e bordas */
     --text-primary: #212529;
     --text-muted: #6c757d;
     --border-color: #dee2e6;
+
+    /* Navbar */
     --navbar-bg: var(--accent);
+
+    /* Campos de formulário */
     --input-bg: #ffffff;
     --input-border: #ced4da;
-    --modal-title: #f5f5f5;
-    --modal-bg: #f5f5f5;
-    --modal-body: #1e1e1e;
+    --input-placeholder: #adb5bd;
+    --input-span-bg: #e9ecef;        /* addon "R$" */
 
-    /* VARIÁVEL DO PLACEHOLDER (Light) */
-    --input-placeholder: #adb5bd; 
-    --input-span-bg: #e9ecef;
+    /* Modal */
+    --modal-bg: #f5f5f5;
+
+    /* Feedback forte (ações destrutivas, validação) */
+    --danger: #dc3545;
+    --danger-rgb: 220, 53, 69;
+
+    /* Tons suaves (badges, alertas, toasts): fundo + texto */
+    --tone-neutral-bg: #f1f5f9;  --tone-neutral-fg: #334155;
+    --tone-danger-bg:  #fee2e2;  --tone-danger-fg:  #991b1b;
+    --tone-warning-bg: #ffedd5;  --tone-warning-fg: #9a3412;
+    --tone-success-bg: #dcfce7;  --tone-success-fg: #166534;
+    --tone-info-bg:    #dbeafe;  --tone-info-fg:    #1e40af;
+    --tone-purple-bg:  #ede9fe;  --tone-purple-fg:  #5b21b6;
+    --tone-pink-bg:    #fce7f3;  --tone-pink-fg:    #9d174d;
+
+    /* Forma */
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.08);
+
+    /* Layout */
+    --navbar-height: 56px;                                     /* Bootstrap fixed-top ≈ 56px */
+    --page-pad-top: calc(var(--navbar-height) + 16px);         /* navbar + folga */
+    --page-pad-bottom: 28px;
+    --content-max: 1100px;
+    --narrow-max: 800px;
+
+    /* Escala de z-index (alinhada ao Bootstrap) – use em componentes JS */
+    --z-navbar: 1030;
+    --z-modal: 1055;
+    --z-toast: 1090;
+
+    /* Movimento */
+    --theme-transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+    color-scheme: light;
 }
 
-/* Dark mode */
-[data-theme="dark"] {
+
+/* =========================================================================
+   2. TOKENS – tema escuro  (somente tokens)
+   ========================================================================= */
+:root[data-theme="dark"] {
     --bg-body: #121212;
     --bg-card: #1e1e1e;
     --bg-muted: #2a2a2a;
+
     --text-primary: #e8e8e8;
     --text-muted: #a0a0a0;
     --border-color: #333333;
+
     --input-bg: #2a2a2a;
     --input-border: #444444;
-    --modal-bg: #1e1e1e;
-    --modal-body: #e8e8e8;
+    --input-placeholder: #7a828a;
+    --input-span-bg: #222222;
 
-    /* VARIÁVEL DO PLACEHOLDER CLARO (Dark) */
-    --input-placeholder: #7a828a; /* Tom cinza médio perfeitamente legível sobre o fundo #2a2a2a */
-    --input-span-bg: #222222;    /* Altera o fundo do "R$" no modo escuro */
-    /* accent permanece o mesmo (ou escureça um pouco se preferir) */
+    --modal-bg: #1e1e1e;
+
+    --tone-neutral-bg: rgba(148, 163, 184, 0.16);  --tone-neutral-fg: #cbd5e1;
+    --tone-danger-bg:  rgba(248, 113, 113, 0.16);  --tone-danger-fg:  #fca5a5;
+    --tone-warning-bg: rgba(251, 146, 60, 0.16);   --tone-warning-fg: #fdba74;
+    --tone-success-bg: rgba(74, 222, 128, 0.16);   --tone-success-fg: #86efac;
+    --tone-info-bg:    rgba(96, 165, 250, 0.16);   --tone-info-fg:    #93c5fd;
+    --tone-purple-bg:  rgba(167, 139, 250, 0.16);  --tone-purple-fg:  #c4b5fd;
+    --tone-pink-bg:    rgba(244, 114, 182, 0.16);  --tone-pink-fg:    #f9a8d4;
+
+    --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.4);
+
+    color-scheme: dark;   /* scrollbars, <input type=date>, etc. */
 }
 
-/* =========================================================
-   LAYOUT GLOBAL (navbar fixed-top)
-   =========================================================
-   Navbar Bootstrap fixed-top ≈ 56px.
-   padding-top garante folga igual em todas as páginas.
-   Cards internos não devem ter margin-top extra.
-*/
+
+/* =========================================================================
+   3. PONTE BOOTSTRAP
+   Aponta as variáveis do Bootstrap 5.3 para os nossos tokens. Todo componente
+   nativo (alert, toast, dropdown, table, offcanvas…) passa a respeitar o
+   tema sem precisar de uma sobrescrita própria.
+   Seletor (0,2,0): vence o `[data-bs-theme=dark]` do Bootstrap sem depender
+   da ordem de carga.
+   ========================================================================= */
+:root,
+:root[data-bs-theme="light"],
+:root[data-bs-theme="dark"] {
+    --bs-body-bg: var(--bg-card);        /* "superfície base" dos componentes */
+    --bs-body-color: var(--text-primary);
+    --bs-secondary-color: var(--text-muted);
+    --bs-secondary-bg: var(--bg-muted);
+    --bs-tertiary-bg: var(--bg-muted);
+    --bs-border-color: var(--border-color);
+}
+
+
+/* =========================================================================
+   4. BASE
+   ========================================================================= */
+
+/* Pinta o canvas com o tema desde o 1º frame (overscroll, área sem <body>) */
+html {
+    background-color: var(--bg-body);
+}
+
+body {
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+}
+
+/* Transição de tema: ligada por js/themes.js (.theme-animating) apenas
+   durante uma troca feita pelo usuário. No carregamento NUNCA anima. */
+.theme-animating,
+.theme-animating body,
+.theme-animating .card,
+.theme-animating .list-group-item,
+.theme-animating .form-control,
+.theme-animating .form-select {
+    transition: var(--theme-transition);
+}
+
+/* Acessibilidade: foco visível com a cor de destaque */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* A navbar é injetada por js/navbar.js no fim do <body>. Enquanto o
+   placeholder estiver vazio, reserva a barra já na cor do tema: elimina o
+   "pulo" da barra aparecendo depois do resto da página. */
+#app-navbar:empty {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--navbar-height);
+    background-color: var(--navbar-bg);
+    z-index: var(--z-navbar);
+}
+
+
+/* =========================================================================
+   5. LAYOUT
+   ========================================================================= */
+
+/* padding-top reserva a navbar fixed-top. Cards internos não devem somar
+   margin-top próprio. */
 .container {
-    padding-top: 72px;   /* 56px navbar + ~16px folga */
-    padding-bottom: 28px;
-    max-width: 1100px;
+    padding-top: var(--page-pad-top);
+    padding-bottom: var(--page-pad-bottom);
+    max-width: var(--content-max);
     margin-left: auto;
     margin-right: auto;
 }
 
-/* Páginas que usam .escala-container junto com .container */
-.escala-container {
-    max-width: 1100px;
+/* Card de leitura estreito e centralizado.
+   .divergencia-card / .sobre-card / .contagem-card são nomes legados
+   mantidos para não mexer no HTML. Em código novo, use .page-card. */
+.page-card,
+.divergencia-card,
+.sobre-card,
+.contagem-card {
+    max-width: var(--narrow-max);
+    margin-left: auto;
+    margin-right: auto;
 }
 
-/* Aplicação global */
-body {
-    background-color: var(--bg-body);
-    color: var(--text-primary);
-    transition: background-color 0.2s ease, color 0.2s ease;
-}
+
+/* =========================================================================
+   6. BOOTSTRAP TEMATIZADO
+   ========================================================================= */
 
 /* Navbar + offcanvas header */
 .navbar,
@@ -96,16 +260,18 @@ body {
 }
 .btn-outline-danger:hover {
     background-color: var(--accent) !important;
-    color: #fff !important;
+    color: var(--accent-contrast) !important;
 }
 
-/* Tabs ativas */
-.nav-tabs .nav-link { color: var(--text-primary); font-weight: 600; }
+/* Tabs */
+.nav-tabs .nav-link {
+    color: var(--text-primary);
+    font-weight: 600;
+}
 .nav-tabs .nav-link.active {
     color: var(--accent) !important;
     border-bottom-color: var(--accent) !important;
 }
-
 
 /* Cards */
 .card {
@@ -126,8 +292,12 @@ body {
     border-color: var(--accent);
     box-shadow: 0 0 0 0.2rem rgba(var(--accent-rgb), 0.25);
 }
+.form-control::placeholder {
+    color: var(--input-placeholder);
+    opacity: 1;               /* Firefox aplica opacidade própria */
+}
 
-/* List group / offcanvas body */
+/* Offcanvas / list-group */
 .offcanvas-body {
     background-color: var(--bg-card);
     color: var(--text-primary);
@@ -141,50 +311,31 @@ body {
 .list-group-item.active {
     background-color: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--accent-contrast);
 }
 
-/* Textos muted e resultados */
-.text-muted {
-    color: var(--text-muted) !important;
-}
-.resultado,
-.descricao {
-    background-color: var(--bg-body);
-}
-
-/* Focus accessibility */
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
+/* Modais (inclui os criados por js/ui-modals.js) */
 .modal-content {
-    background-color: var(--modal-body);
+    background-color: var(--modal-bg);
     color: var(--text-primary);
 }
 
-
-.modal-header
-{
+.modal-header {
     background-color: var(--accent) !important;
-    color: #fff !important;
+    color: var(--accent-contrast) !important;
     border-bottom: none;
 }
 
 .modal-title {
-    color: #fff !important;
+    color: var(--accent-contrast) !important;
 }
 
-/* X sempre branco no header vermelho (claro e escuro) */
+/* "X" sempre branco sobre o header colorido (claro e escuro) */
 .modal-header .btn-close,
 .modal-header .btn-close-white {
     filter: invert(1) grayscale(100%) brightness(200%);
     opacity: 0.9;
 }
-
 .modal-header .btn-close:hover,
 .modal-header .btn-close-white:hover {
     opacity: 1;
@@ -194,26 +345,61 @@ select:focus-visible {
     background-color: var(--modal-bg);
     color: var(--text-primary);
 }
+
 .modal-footer {
     background-color: var(--modal-bg);
     color: var(--text-primary);
     border-top: none;
 }
 
-/* Botão dos 3 pontinhos (menu de opções do histórico) */
-.triple-dots {
-    color: var(--text-primary) !important;
-    opacity: 0.85;
+
+/* =========================================================================
+   7. COMPONENTES COMPARTILHADOS DO APP
+   ========================================================================= */
+
+/* Painel interno (resultado de cálculo, descrição, resumo).
+   .resumo-background também é aplicado ao card-header da escala. */
+.resultado,
+.descricao,
+.resumo-background {
+    background-color: var(--bg-body);
+    border-radius: var(--radius-md);
+    padding: 20px;
 }
 
-.triple-dots:hover,
-.triple-dots:focus {
-    color: var(--text-primary) !important;
-    opacity: 1;
-}
-
-.valor-divergencia {
+/* Valor em destaque */
+.valor-divergencia,
+.valor-total {
     font-size: 32px;
     font-weight: 700;
-    color: var(--accent)
 }
+.valor-divergencia {
+    color: var(--accent);
+}
+
+/* Campo com addon (ex.: "R$") – antes repetido por formulário */
+.input-group-text {
+    background-color: var(--input-span-bg);
+    border-color: var(--input-border);
+    color: var(--text-muted);
+}
+/* Input vazio (placeholder visível): destaca o addon */
+.input-group:has(.form-control:placeholder-shown) .input-group-text {
+    color: var(--text-primary);
+    font-weight: bold;
+}
+
+
+/* =========================================================================
+   8. UTILITÁRIOS – tons semânticos
+   Base para badges/alertas/toasts criados por JS:
+       <span class="badge tone-success">OK</span>
+   Já respondem ao tema (tokens --tone-* mudam no escuro).
+   ========================================================================= */
+.tone-neutral { background-color: var(--tone-neutral-bg); color: var(--tone-neutral-fg); }
+.tone-danger  { background-color: var(--tone-danger-bg);  color: var(--tone-danger-fg); }
+.tone-warning { background-color: var(--tone-warning-bg); color: var(--tone-warning-fg); }
+.tone-success { background-color: var(--tone-success-bg); color: var(--tone-success-fg); }
+.tone-info    { background-color: var(--tone-info-bg);    color: var(--tone-info-fg); }
+.tone-purple  { background-color: var(--tone-purple-bg);  color: var(--tone-purple-fg); }
+.tone-pink    { background-color: var(--tone-pink-bg);    color: var(--tone-pink-fg); }

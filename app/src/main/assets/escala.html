@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Escala de Funcionários</title>
+    <!-- TEMA: síncrono, 1º do <head>, ANTES do CSS. Aplica data-theme/accent no <html>
+         antes da 1ª pintura (evita o flash do tema claro). NÃO usar defer/async. -->
+    <script src="js/themes.js"></script>
+
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="css/themes.css" rel="stylesheet">
@@ -197,7 +201,7 @@
     <div class="modal fade" id="modalInter" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-header" style="background-color:#b6202f;">
+                <div class="modal-header">
                     <h5 class="modal-title text-white">Adicionar intermediário</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
@@ -250,7 +254,6 @@
     <script src="js/bootstrap.bundle.min.js"></script>
     <script src="js/android-web.js"></script>
     <script src="js/ui-modals.js"></script>
-    <script src="js/themes.js"></script>
     <script src="js/navbar.js"></script>   <!-- ← novo -->
     <script src="js/escala.js"></script>
 </body>

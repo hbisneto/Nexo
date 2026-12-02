@@ -284,10 +284,11 @@
         if (partes.length) card.appendChild(el("div", "medicamento-meta", partes.join(" · ")));
 
         const badges = el("div", "medicamento-badges");
+        if (m.generico === true) badges.appendChild(criarBadge("G", "text-bg-warning"));
+        if (m.generico === false) badges.appendChild(criarBadge("Não genérico", "text-bg-secondary"));
         if (m.referencia === true) badges.appendChild(criarBadge("Referência", "text-bg-primary"));
         if (m.similar === true) badges.appendChild(criarBadge("Similar", "text-bg-info"));
-        if (m.generico === true) badges.appendChild(criarBadge("Genérico", "text-bg-success"));
-        if (m.generico === false) badges.appendChild(criarBadge("Não genérico", "text-bg-secondary"));
+        // if (m.generico === true) badges.appendChild(criarBadge("Genérico", "text-bg-success"));
         if (m.validade) {
             const vencido = m.validade < S.hojeCivil();
             badges.appendChild(criarBadge(
