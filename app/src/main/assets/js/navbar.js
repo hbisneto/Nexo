@@ -20,24 +20,9 @@
             description: "Versão e informações"
         },
         {
-            href: "funcionarios.html",
-            title: "Funcionários",
-            description: "Cadastro de colaboradores"
-        },
-        {
-            href: "escala.html",
-            title: "Escala de funcionários",
-            description: "Criar e compartilhar escalas"
-        },
-        {
-            href: "divergencias.html",
-            title: "Divergências",
-            description: "Registrar nova divergência"
-        },
-        {
-            href: "historico.html",
-            title: "Histórico",
-            description: "Ver divergências registradas"
+            href: "exportar.html",
+            title: "Backup e exportação",
+            description: "Exportar dados do aplicativo"
         },
         {
             href: "notas.html",
@@ -45,9 +30,29 @@
             description: "Contar cédulas e moedas"
         },
         {
-            href: "exportar.html",
-            title: "Backup e exportação",
-            description: "Exportar dados do aplicativo"
+            href: "divergencias.html",
+            title: "Divergências",
+            description: "Registrar nova divergência"
+        },
+        {
+            href: "escala.html",
+            title: "Escala de funcionários",
+            description: "Criar e compartilhar escalas"
+        },
+        {
+            href: "funcionarios.html",
+            title: "Funcionários",
+            description: "Cadastro de colaboradores"
+        },
+        {
+            href: "historico.html",
+            title: "Histórico",
+            description: "Ver divergências registradas"
+        },
+        {
+            href: "medicamentos.html",
+            title: "Medicamentos",
+            description: "Cadastro de medicamentos"
         },
         {
             href: "importar.html",
@@ -58,7 +63,7 @@
             href: "configuracoes.html",
             title: "Configurações",
             description: "Preferências do aplicativo"
-        }
+        },
     ];
 
     // =========================================================

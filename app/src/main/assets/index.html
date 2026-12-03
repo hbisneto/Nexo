@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nexo</title>
 
+    <!-- TEMA: síncrono, 1º do <head>, ANTES do CSS. Aplica data-theme/accent no <html>
+         antes da 1ª pintura (evita o flash do tema claro). NÃO usar defer/async. -->
+    <script src="js/themes.js"></script>
+
     <!-- Bootstrap -->
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <link href="css/themes.css" rel="stylesheet">
@@ -66,6 +70,17 @@
                     <p class="module-desc">Cadastro e identificação de colaboradores.</p>
                 </a>
 
+                <!-- Medicamentos -->
+                <a href="medicamentos.html" class="module-card">
+                    <div class="module-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-capsule" viewBox="0 0 16 16">
+                            <path d="M1.828 8.9 8.9 1.827a4 4 0 1 1 5.657 5.657l-7.07 7.071A4 4 0 1 1 1.827 8.9Zm9.128.771 2.893-2.893a3 3 0 1 0-4.243-4.242L6.713 5.43z"/>
+                        </svg>
+                    </div>
+                    <h2 class="module-title">Medicamentos</h2>
+                    <p class="module-desc">Cadastro de medicamentos e produtos farmacêuticos.</p>
+                </a>
+
                 <!-- Produtos -->
                 <!-- <a href="produtos.html" class="module-card">
                     <div class="module-icon">
@@ -121,7 +136,6 @@
     </div>
 
     <script src="js/bootstrap.bundle.min.js"></script>
-    <script src="js/themes.js"></script>
     <script src="js/navbar.js"></script>
 </body>
 </html>

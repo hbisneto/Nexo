@@ -380,18 +380,24 @@ function renderizarCards() {
             const badge = document.createElement("span");
             badge.className = "badge " + (
                 info.tipo === "folga" ? "badge-tipo-folga" :
-                info.tipo === "inter" ? "badge-tipo-inter" : "badge-tipo-normal"
+                info.tipo === "inter" ? "badge-tipo-inter" : 
+                info.tipo === "Ferias" ? "badge-tipo-ferias" :
+                info.tipo === "Em evento" ? "badge-tipo-em-evento" :
+                info.tipo === "Externo" ? "badge-tipo-externo" :
+                info.tipo === "Licença" ? "badge-tipo-licenca" : 
+                "badge-tipo-normal"
             );
             badge.textContent = info.tipo === "folga" ? "FOLGA" :
-                info.tipo === "inter" ? "INTER" : "NORMAL";
+                info.tipo === "inter" ? "INTER" : info.tipo === "Ferias" ? "FÉRIAS" : info.tipo === "Em evento" ? "EM EVENTO" : info.tipo === "Externo" ? "EXTERNO" : info.tipo === "Licença" ? "LICENÇA" : "NORMAL";
+                
 
             // Coluna 3 – Select do tipo
             const selTipo = document.createElement("select");
             selTipo.className = "form-select form-select-sm";
-            ["normal", "folga", "inter"].forEach(t => {
+            ["normal", "folga", "inter", "Ferias", "Em evento", "Externo", "Licença"].forEach(t => {
                 const o = document.createElement("option");
                 o.value = t;
-                o.textContent = t === "normal" ? "Normal" : t === "folga" ? "Folga" : "Inter";
+                o.textContent = t === "normal" ? "Normal" : t === "folga" ? "Folga" : t === "inter" ? "Inter" : t === "Ferias" ? "Férias" : t === "Em evento" ? "Em Evento" : t === "Externo" ? "Externo" : "Licença";
                 if (t === info.tipo) o.selected = true;
                 selTipo.appendChild(o);
             });
@@ -419,9 +425,14 @@ function renderizarCards() {
                 };
                 badge.className = "badge " + (
                     tipo === "folga" ? "badge-tipo-folga" :
-                    tipo === "inter" ? "badge-tipo-inter" : "badge-tipo-normal"
+                    tipo === "inter" ? "badge-tipo-inter" : 
+                    tipo === "Ferias" ? "badge-tipo-ferias" : 
+                    tipo === "Em evento" ? "badge-tipo-em-evento" : 
+                    tipo === "Externo" ? "badge-tipo-externo" : 
+                    tipo === "Licença" ? "badge-tipo-licenca" : 
+                    "badge-tipo-normal"
                 );
-                badge.textContent = tipo === "folga" ? "FOLGA" : tipo === "inter" ? "INTER" : "NORMAL";
+                badge.textContent = tipo === "folga" ? "FOLGA" : tipo === "inter" ? "INTER" : tipo === "Ferias" ? "FÉRIAS" : tipo === "Em evento" ? "EM EVENTO" : tipo === "Externo" ? "EXTERNO" : tipo === "Licença" ? "LICENÇA" : "NORMAL";
                 inpEnt.disabled = tipo === "folga";
                 inpSai.disabled = tipo === "folga";
             };
@@ -765,6 +776,36 @@ function escreverTextoQuebrado(ctx, texto, x, y, larguraMax, alturaLinha, maxLin
     vis.forEach((l, i) => ctx.fillText(l, x, y + i * alturaLinha));
 }
 
+/** Resolve a cor de accent do tema atual (Canvas não aceita var(--accent)). */
+function obterCorAccent() {
+    try {
+        const fromCss = getComputedStyle(document.documentElement)
+            .getPropertyValue("--accent")
+            .trim();
+        if (fromCss) return fromCss;
+    } catch (_) {}
+
+    if (window.Theme && typeof Theme.carregarTheme === "function") {
+        try {
+            const t = Theme.carregarTheme();
+            if (t && t.accent) return t.accent;
+        } catch (_) {}
+    }
+
+    return "#b6202f"; // padrão do app
+}
+
+/** Estilos visuais de cada tipo de escala para a imagem de compartilhamento. */
+const ESTILOS_TIPO = {
+    normal:      { bg: "#e3f4e8", text: "#263746", label: "NORMAL" },
+    folga:       { bg: "#fde8e8", text: "#9b1c1c", label: "FOLGA" },
+    inter:       { bg: "#ffe0b2", text: "#9a4d00", label: "INTER" },
+    "Ferias":    { bg: "#dcfce7", text: "#166534", label: "FÉRIAS" },
+    "Em evento": { bg: "#dbeafe", text: "#1e40af", label: "EM EVENTO" },
+    "Externo":   { bg: "#ede9fe", text: "#5b21b6", label: "EXTERNO" },
+    "Licença":   { bg: "#fce7f3", text: "#9d174d", label: "LICENÇA" }
+};
+
 function gerarCanvasEscala(dados) {
     const datas = [];
     const ini = dataDeISO(dados.dataInicial);
@@ -777,14 +818,15 @@ function gerarCanvasEscala(dados) {
     }
     if (!datas.length || datas.length > MAX_DIAS) throw new Error("Período inválido.");
 
-    const margem = 36;
+    const margemSuperior = 36;          // só no topo (faixa colorida + título)
     const larguraNome = 280;
     const larguraDia = 140;
-    const largura = Math.max(1400, margem * 2 + larguraNome + datas.length * larguraDia);
+    // Tabela ocupa 100% da largura da imagem (sem margem lateral)
+    const largura = larguraNome + datas.length * larguraDia;
     const altCab = 175;
     const altLinha = 76;
-    const altRodape = 100;
-    const altura = margem + altCab + dados.funcionarios.length * altLinha + altRodape;
+    const altRodape = 110;
+    const altura = margemSuperior + altCab + dados.funcionarios.length * altLinha + altRodape;
 
     const canvas = document.createElement("canvas");
     canvas.width = largura;
@@ -792,11 +834,16 @@ function gerarCanvasEscala(dados) {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas indisponível.");
 
+    // Fundo geral
     ctx.fillStyle = "#f3f5f7";
     ctx.fillRect(0, 0, largura, altura);
-    ctx.fillStyle = "#b6202f";
-    ctx.fillRect(0, 0, largura, margem + altCab - 18);
 
+    // Faixa superior com a cor do tema escolhido (borda a borda)
+    const corAccent = obterCorAccent();
+    ctx.fillStyle = corAccent;
+    ctx.fillRect(0, 0, largura, margemSuperior + altCab - 18);
+
+    // Título
     ctx.fillStyle = "#fff";
     ctx.font = "bold 38px sans-serif";
     ctx.textAlign = "center";
@@ -806,10 +853,12 @@ function gerarCanvasEscala(dados) {
     ctx.font = "17px sans-serif";
     ctx.fillText(`${dados.funcionarios.length} funcionário(s)`, largura / 2, 137);
 
-    const tx = margem;
-    const ty = margem + altCab - 18;
-    const tw = largura - margem * 2;
+    // Tabela começa na borda esquerda e termina na borda direita
+    const tx = 0;
+    const ty = margemSuperior + altCab - 18;
+    const tw = largura;
 
+    // Cabeçalho da tabela
     ctx.fillStyle = "#263746";
     ctx.fillRect(tx, ty, tw, 58);
     ctx.fillStyle = "#fff";
@@ -829,40 +878,49 @@ function gerarCanvasEscala(dados) {
         ctx.fillText(dm, x + larguraDia / 2, ty + 44);
     });
 
+    // Linhas dos funcionários
     dados.funcionarios.forEach((func, fi) => {
         const y = ty + 58 + fi * altLinha;
+
+        // Fundo alternado da linha (nome + dias)
         ctx.fillStyle = fi % 2 === 0 ? "#fff" : "#edf1f4";
         ctx.fillRect(tx, y, tw, altLinha);
 
+        // Nome + cargo
         const nomeEx = func.cargo ? `${func.nome} (${func.cargo})` : func.nome;
         ctx.fillStyle = "#263746";
         ctx.font = "bold 15px sans-serif";
         ctx.textAlign = "left";
         escreverTextoQuebrado(ctx, nomeEx, tx + 14, y + 27, larguraNome - 24, 18, 2);
 
+        // Células de cada dia
         datas.forEach((data, di) => {
             const x = tx + larguraNome + di * larguraDia;
             const info = (func.dias && func.dias[data]) || { tipo: "normal", entrada: "", saida: "" };
             const tipo = info.tipo || "normal";
+            const estilo = ESTILOS_TIPO[tipo] || ESTILOS_TIPO.normal;
 
-            if (tipo === "folga") ctx.fillStyle = "#fde8e8";
-            else if (tipo === "inter") ctx.fillStyle = "#ffe0b2";
-            else ctx.fillStyle = "#e3f4e8";
-            ctx.fillRect(x + 2, y + 2, larguraDia - 4, altLinha - 4);
+            // Preenche a coluna inteira (sem inset) — elimina o "buraco"
+            ctx.fillStyle = estilo.bg;
+            ctx.fillRect(x, y, larguraDia, altLinha);
 
             ctx.textAlign = "center";
+            ctx.fillStyle = estilo.text;
+
             if (tipo === "folga") {
-                ctx.fillStyle = "#9b1c1c";
                 ctx.font = "bold 15px sans-serif";
                 ctx.fillText("FOLGA", x + larguraDia / 2, y + 42);
             } else if (tipo === "inter") {
-                ctx.fillStyle = "#9a4d00";
                 ctx.font = "bold 15px sans-serif";
                 ctx.fillText("INTER", x + larguraDia / 2, y + 28);
                 ctx.font = "14px sans-serif";
                 ctx.fillText(`${info.entrada || "—"}–${info.saida || "—"}`, x + larguraDia / 2, y + 50);
+            } else if (tipo === "Ferias" || tipo === "Em evento" || tipo === "Externo" || tipo === "Licença") {
+                // Tipos sem horário obrigatório
+                ctx.font = "bold 13px sans-serif";
+                ctx.fillText(estilo.label, x + larguraDia / 2, y + 42);
             } else {
-                ctx.fillStyle = "#263746";
+                // normal
                 ctx.font = "14px sans-serif";
                 const txt = (info.entrada && info.saida)
                     ? `${info.entrada}–${info.saida}`
@@ -871,35 +929,68 @@ function gerarCanvasEscala(dados) {
             }
         });
 
+        // Linha horizontal inferior da linha do funcionário
         ctx.strokeStyle = "#d5dce2";
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(tx, y + altLinha);
         ctx.lineTo(tx + tw, y + altLinha);
         ctx.stroke();
+
+        // Linhas verticais entre as colunas de dias (separação limpa)
+        for (let di = 1; di < datas.length; di++) {
+            const vx = tx + larguraNome + di * larguraDia;
+            ctx.beginPath();
+            ctx.moveTo(vx, y);
+            ctx.lineTo(vx, y + altLinha);
+            ctx.stroke();
+        }
+        // Linha vertical após a coluna de nome
+        ctx.beginPath();
+        ctx.moveTo(tx + larguraNome, y);
+        ctx.lineTo(tx + larguraNome, y + altLinha);
+        ctx.stroke();
     });
 
-    const legY = ty + 58 + dados.funcionarios.length * altLinha + 18;
-    const itens = [
-        { cor: "#e3f4e8", t: "Normal" },
-        { cor: "#ffe0b2", t: "Inter" },
-        { cor: "#fde8e8", t: "Folga" }
-    ];
+    // Legenda dinâmica (só os tipos que realmente aparecem + Normal)
+    const tiposUsados = new Set();
+    dados.funcionarios.forEach(f => {
+        Object.values(f.dias || {}).forEach(d => {
+            if (d && d.tipo) tiposUsados.add(d.tipo);
+        });
+    });
+
+    const itensLegenda = [
+        { key: "normal",     cor: "#e3f4e8", t: "Normal" },
+        { key: "inter",      cor: "#ffe0b2", t: "Inter" },
+        { key: "folga",      cor: "#fde8e8", t: "Folga" },
+        { key: "Ferias",     cor: "#dcfce7", t: "Férias" },
+        { key: "Em evento",  cor: "#dbeafe", t: "Em Evento" },
+        { key: "Externo",    cor: "#ede9fe", t: "Externo" },
+        { key: "Licença",    cor: "#fce7f3", t: "Licença" }
+    ].filter(it => tiposUsados.has(it.key) || it.key === "normal");
+
+    const legY = ty + 58 + dados.funcionarios.length * altLinha + 22;
     ctx.font = "14px sans-serif";
     ctx.textAlign = "left";
-    const wItem = 150;
-    const startX = (largura - itens.length * wItem) / 2;
-    itens.forEach((it, i) => {
+    const wItem = 130;
+    const totalW = itensLegenda.length * wItem;
+    const startX = Math.max(16, (largura - totalW) / 2);
+
+    itensLegenda.forEach((it, i) => {
         const x = startX + i * wItem;
         ctx.fillStyle = it.cor;
-        ctx.fillRect(x, legY, 20, 20);
+        ctx.fillRect(x, legY, 18, 18);
+        ctx.strokeStyle = "#c5cdd4";
+        ctx.strokeRect(x, legY, 18, 18);
         ctx.fillStyle = "#263746";
-        ctx.fillText(it.t, x + 28, legY + 15);
+        ctx.fillText(it.t, x + 26, legY + 14);
     });
 
     ctx.fillStyle = "#5f6b76";
     ctx.font = "14px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Gerado pelo aplicativo Nexo", largura / 2, legY + 40);
+    ctx.fillText("Gerado pelo aplicativo Nexo", largura / 2, legY + 42);
 
     return canvas;
 }

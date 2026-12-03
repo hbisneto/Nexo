@@ -112,13 +112,13 @@
 
         /* ---- info de build ---- */
         getBuildDate: function () {
-            return "2026.11.23";
+            return "2026.12.01";
         },
         getBuildDateBr: function () {
-            return "23/11/2026";
+            return "01/12/2026";
         },
         getVersionName: function () {
-            return "1.4.1-web";
+            return "1.5.0-web";
         },
 
         /* ---- CRUD Divergências ---- */

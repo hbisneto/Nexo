@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicamentos - Nexo</title>
+    <!-- TEMA: síncrono, 1º do <head>, ANTES do CSS. Aplica data-theme/accent no <html>
+         antes da 1ª pintura (evita o flash do tema claro). NÃO usar defer/async. -->
+    <script src="js/themes.js"></script>
+
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/themes.css" rel="stylesheet">
+    <link href="css/medicamentos.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navbar centralizado (carregado por js/navbar.js) -->
+    <div id="app-navbar"></div>
+
+    <main class="container escala-container">
+        <div class="card shadow-sm">
+            <div class="card-body p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h2 class="mb-2"><strong>Medicamentos</strong></h2>
+                        <p class="text-muted mb-0">
+                            Cadastro manual de medicamentos e produtos farmacêuticos.
+                        </p>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm flex-shrink-0" id="btnNovo">
+                        + Novo
+                    </button>
+                </div>
+                <hr class="my-3">
+
+                <div id="mensagemMedicamentos" class="alert d-none" role="status" aria-live="polite"></div>
+
+                <div class="mb-3">
+                    <label for="inputBusca" class="form-label">Pesquisar</label>
+                    <input type="search" class="form-control" id="inputBusca" autocomplete="off"
+                           placeholder="Nome, laboratório ou princípio ativo" aria-describedby="contadorResultados">
+                    <div id="contadorResultados" class="form-text" aria-live="polite"></div>
+                </div>
+
+                <div id="listaMedicamentos" aria-live="polite">
+                    <div class="text-muted text-center py-4">Carregando...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal: cadastro / edição -->
+    <div class="modal fade" id="modalForm" tabindex="-1" aria-labelledby="tituloForm" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloForm">Novo medicamento</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="erroForm" class="alert alert-danger d-none" role="alert"></div>
+                    <form id="formMedicamento" novalidate>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="campoNome" class="form-label">Nome <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input type="text" class="form-control" id="campoNome" name="nome" maxlength="120"
+                                       required aria-required="true" aria-describedby="erro-nome" autocomplete="off">
+                                <div class="invalid-feedback" id="erro-nome"></div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="campoLaboratorio" class="form-label">Laboratório</label>
+                                <input type="text" class="form-control" id="campoLaboratorio" name="laboratorio" maxlength="120"
+                                       list="listaLaboratorios" aria-describedby="erro-laboratorio" autocomplete="off"
+                                       placeholder="Digite ou escolha um laboratório">
+                                <datalist id="listaLaboratorios">
+                                    <option value="AAA">
+                                    <option value="Abbott">
+                                    <option value="Aché">
+                                    <option value="Althaia">
+                                    <option value="Aspen Pharma">
+                                    <option value="Apsen">
+                                    <option value="AstraZeneca">
+                                    <option value="Bayer">
+                                    <option value="Biolab">
+                                    <option value="Blau">
+                                    <option value="Brainfarma">
+                                    <option value="Bwell">
+                                    <option value="Caretech">
+                                    <option value="Cellera">
+                                    <option value="Cimed">
+                                    <option value="Cristália">
+                                    <option value="Eli Lilly">
+                                    <option value="EMS">
+                                    <option value="Eurofarma">
+                                    <option value="FQM">
+                                    <option value="Geolab">
+                                    <option value="Germed">
+                                    <option value="GSK">
+                                    <option value="Herbarium">
+                                    <option value="Hypera Pharma">
+                                    <option value="Johnson & Johnson">
+                                    <option value="Kley Hertz">
+                                    <option value="Legrand">
+                                    <option value="Libbs">
+                                    <option value="Mantecorp">
+                                    <option value="Medley">
+                                    <option value="Merck">
+                                    <option value="Moksha8">
+                                    <option value="Natz">
+                                    <option value="Needs">
+                                    <option value="Neo Química">
+                                    <option value="Novartis">
+                                    <option value="Nutrigood">
+                                    <option value="Pfizer">
+                                    <option value="Prati-Donaduzzi">
+                                    <option value="Roche">
+                                    <option value="Sandoz">
+                                    <option value="Sanofi">
+                                    <option value="Teuto">
+                                    <option value="Torrent">
+                                    <option value="União Química">
+                                    <option value="Zodiac">
+                                </datalist>
+                                <div class="invalid-feedback" id="erro-laboratorio"></div>
+                                <div class="form-text">Pode digitar qualquer laboratório (não limitado à lista).</div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="campoGenerico" class="form-label">Genérico</label>
+                                <select class="form-select" id="campoGenerico" name="generico" aria-describedby="erro-generico">
+                                    <option value="">Não informado</option>
+                                    <option value="sim">Sim</option>
+                                    <option value="nao">Não</option>
+                                </select>
+                                <div class="invalid-feedback" id="erro-generico"></div>
+                            </div>
+
+                            <!-- Referência / Similar -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label d-block">Categoria</label>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="campoReferencia" name="referencia">
+                                        <label class="form-check-label" for="campoReferencia">Medicamento de referência</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="campoSimilar" name="similar">
+                                        <label class="form-check-label" for="campoSimilar">Similar</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Princípios ativos (múltiplos) -->
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label mb-0">Princípios ativos</label>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnAddPrincipio">
+                                        + Adicionar princípio ativo
+                                    </button>
+                                </div>
+                                <div id="listaPrincipios" class="d-flex flex-column gap-2"></div>
+                                <div class="invalid-feedback d-block" id="erro-principios"></div>
+                                <div class="form-text">
+                                    Com nome: <em>Paracetamol 500 mg + Cafeína 65 mg</em>.
+                                    Sem nome (só dose): <em>300 mg / 500 mg / 1 g</em>.
+                                </div>
+                            </div>
+
+                            <!-- Formas farmacêuticas + quantidades por forma -->
+                            <div class="col-12">
+                                <label class="form-label">Formas farmacêuticas</label>
+                                <div id="grupoFormas" class="d-flex flex-column gap-2">
+                                    <!-- preenchido via JS: cada forma com checkbox e, se marcada, quantidades dinâmicas -->
+                                </div>
+                                <div class="invalid-feedback d-block" id="erro-formas"></div>
+                                <div class="form-text">
+                                    Marque a forma para informar via de administração, concentrações (mg, mcg, mL, %) e embalagens.
+                                    Ex.: Comprimido oral — 200 mg, 400 mg · emb. 10, 30.
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label for="campoValidade" class="form-label">Validade</label>
+                                <input type="date" class="form-control" id="campoValidade" name="validade"
+                                       min="1900-01-01" max="2200-12-31" aria-describedby="erro-validade">
+                                <div class="invalid-feedback" id="erro-validade"></div>
+                            </div>
+                            <div class="col-12">
+                                <label for="campoObservacoes" class="form-label">Observações</label>
+                                <textarea class="form-control" id="campoObservacoes" name="observacoes" rows="3" maxlength="1000"
+                                          aria-describedby="erro-observacoes"></textarea>
+                                <div class="invalid-feedback" id="erro-observacoes"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger" id="btnSalvar" form="formMedicamento">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: detalhes -->
+    <div class="modal fade" id="modalDetalhes" tabindex="-1" aria-labelledby="tituloDetalhes" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloDetalhes">Detalhes do medicamento</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body" id="corpoDetalhes"></div>
+                <div class="modal-footer flex-wrap justify-content-between">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="btnDetEditar">Editar</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDetAlternar"></button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" id="btnDetExcluir">Excluir</button>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/ui-modals.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/medicamentos-store.js"></script>
+    <script src="js/medicamentos.js"></script>
+</body>
+</html>

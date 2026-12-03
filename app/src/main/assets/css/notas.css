@@ -1,0 +1,14 @@
+/* =========================================================
+   CONTAGEM DE NOTAS – exclusivo da tela
+   (.contagem-card, .resultado e .valor-total vêm de themes.css)
+   ========================================================= */
+
+.denominacao {
+    font-weight: 600;
+}
+
+.valor-denominacao {
+    min-width: 120px;
+    text-align: right;
+    font-weight: 600;
+}

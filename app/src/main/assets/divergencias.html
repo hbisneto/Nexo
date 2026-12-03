@@ -6,10 +6,13 @@
 
     <title>Sistema de Divergências</title>
 
+    <!-- TEMA: síncrono, 1º do <head>, ANTES do CSS. Aplica data-theme/accent no <html>
+         antes da 1ª pintura (evita o flash do tema claro). NÃO usar defer/async. -->
+    <script src="js/themes.js"></script>
+
     <!-- Bootstrap -->
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <link href="css/themes.css" rel="stylesheet">
-    <link href="css/divergencia.css" rel="stylesheet">
 </head>
 
 <body>
@@ -255,7 +258,6 @@
 </div>
 
 <script src="js/bootstrap.bundle.min.js"></script>
-<script src="js/themes.js"></script>
 <script src="js/navbar.js"></script>   <!-- ← novo -->
 <script src="js/android-web.js"></script>
 <script src="js/app.js"></script>

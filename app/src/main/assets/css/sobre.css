@@ -1,8 +1,7 @@
-.sobre-card {
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
-}
+/* =========================================================
+   SOBRE – exclusivo da tela
+   (.sobre-card e o painel .descricao vêm de themes.css)
+   ========================================================= */
 
 .app-nome {
     font-size: 28px;
@@ -15,7 +14,6 @@
     justify-content: space-between;
     align-items: center;
     padding: 12px 0;
-    /* border-bottom: 1px solid #FF0000; */
     border-bottom: 1px solid var(--input-border);
 }
 
@@ -24,7 +22,7 @@
 }
 
 .info-label {
-    color: #6c757d;
+    color: var(--text-muted);
     font-weight: 500;
 }
 
@@ -34,8 +32,5 @@
 }
 
 .descricao {
-    background: var(--bg-body);
-    border-radius: 10px;
-    padding: 20px;
     line-height: 1.6;
 }

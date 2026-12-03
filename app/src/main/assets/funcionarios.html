@@ -5,31 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Funcionários - Nexo</title>
+    <!-- TEMA: síncrono, 1º do <head>, ANTES do CSS. Aplica data-theme/accent no <html>
+         antes da 1ª pintura (evita o flash do tema claro). NÃO usar defer/async. -->
+    <script src="js/themes.js"></script>
+
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <link href="css/themes.css" rel="stylesheet">
     <link href="css/funcionario.css" rel="stylesheet">
-    <!-- <link href="css/escala.css" rel="stylesheet"> -->
-    <style>
-        .funcionario-item {
-            border: 1px solid var(--bg-body);
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 10px;
-            background: var(--bg-body);
-        }
-        .funcionario-item .nome {
-            font-weight: 700;
-            font-size: 1rem;
-        }
-        .funcionario-item .meta {
-            font-size: 0.85rem;
-            color: #6c757d;
-        }
-        .badge-cargo {
-            font-size: 0.75rem;
-            background: #263746;
-        }
-    </style>
 </head>
 
 <body>
@@ -125,7 +107,6 @@
     <script src="js/bootstrap.bundle.min.js"></script>
     <script src="js/android-web.js"></script>
     <script src="js/ui-modals.js"></script>
-    <script src="js/themes.js"></script>
     <script src="js/navbar.js"></script>   <!-- ← novo -->
     <script src="js/funcionarios.js"></script>   <!-- script específico da página -->
 </body>

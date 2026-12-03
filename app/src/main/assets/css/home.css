@@ -2,24 +2,19 @@
    HOME - Layout da tela inicial
    ========================================================= */
 
+/* padding-top/bottom vêm do .container (themes.css) */
 .home-container {
     max-width: 720px;
-    padding-top: 72px;   /* respeita o padding-top global do themes.css */
-    padding-bottom: 28px;
     margin: 0 auto;
 }
 
 /* Card principal */
 .home-card {
     background-color: var(--bg-card);
-    border-radius: 20px;
+    border-radius: var(--radius-xl);
     padding: 1.75rem 1.5rem 1.5rem;
     border: 1px solid var(--border-color);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
-}
-
-[data-theme="dark"] .home-card {
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-lg);   /* variante escura vem do token */
 }
 
 /* Header */
@@ -71,7 +66,7 @@
 /* Card de módulo */
 .module-card {
     background-color: var(--bg-muted);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     padding: 1.25rem 1.15rem;
     text-decoration: none;
     color: inherit;
