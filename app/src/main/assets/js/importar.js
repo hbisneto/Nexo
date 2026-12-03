@@ -133,11 +133,20 @@ function restaurarBackup() {
         return;
     }
 
+    // TODO: Substituir o confirm nativo por uma função de confirmação personalizada
+
     const confirmar = confirm(
         "Atenção!\n\n" +
         "A restauração substituirá os dados atuais pelos dados do backup.\n\n" +
         "Deseja continuar?"
     );
+
+    // const confirmar = window.solicitarConfirmacaoGlobal(
+    //     "Atenção!\n\n" +
+    //     "A restauração substituirá os dados atuais pelos dados do backup.\n\n" +
+    //     "Deseja continuar?"
+    // );
+    
 
     if (!confirmar) return;
 

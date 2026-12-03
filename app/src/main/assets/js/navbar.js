@@ -15,6 +15,11 @@
             description: "Página inicial do app"
         },
         {
+            href: "sobre.html",
+            title: "Sobre o app",
+            description: "Versão e informações"
+        },
+        {
             href: "exportar.html",
             title: "Backup e exportação",
             description: "Exportar dados do aplicativo"
@@ -58,11 +63,6 @@
             href: "configuracoes.html",
             title: "Configurações",
             description: "Preferências do aplicativo"
-        },
-        {
-            href: "sobre.html",
-            title: "Sobre o app",
-            description: "Versão e informações"
         },
     ];
 

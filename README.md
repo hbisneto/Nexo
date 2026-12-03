@@ -1,115 +1,238 @@
-# Divergências
+# Nexo
 
-Aplicativo Android para cálculo e registro de divergências de valores entre preço original e preço promocional, com histórico local e contagem de cédulas e moedas.
+**Uma plataforma de ferramentas para o trabalho.**
 
-**Desenvolvedor:** Heitor Bisneto (Bisneto Inc.)  
-**Versão:** 1.0  
-**Plataforma:** Android (minSdk 24)
+O **Nexo** é uma aplicação modular desenvolvida para centralizar ferramentas de organização, gerenciamento e consulta em um único ambiente.
+
+O projeto reúne diferentes funcionalidades voltadas à rotina operacional, permitindo gerenciar funcionários, organizar escalas de trabalho, registrar divergências financeiras, consultar informações sobre medicamentos e realizar contagens de valores.
+
+Desenvolvido com tecnologias web e integrado ao Android por meio de uma WebView, o Nexo busca oferecer uma experiência consistente tanto no aplicativo instalado quanto na versão executada em navegadores.
+
+---
 
 ## Funcionalidades
 
-- **Calcular divergência** — informa valor unitário original, quantidade e valor promocional unitário e obtém a diferença total
-- **Histórico** — salva, edita e exclui registros localmente (SQLite)
-- **Contagem de notas** — conta cédulas e moedas e mostra o total em tempo real
-- **Sobre** — informações do aplicativo (versão, atualização, desenvolvedor)
+### 💰 Divergências
+
+Ferramentas para cálculo e acompanhamento de divergências entre valores originais e promocionais.
+
+- Cálculo automático de diferenças de valores.
+- Consideração de preços unitários e quantidade de produtos.
+- Registro de código do produto, PDV e descrição.
+- Inclusão de motivos e informações complementares.
+- Histórico de divergências registradas.
+- Consulta, edição e exclusão de registros.
+
+### 👥 Funcionários
+
+Gerenciamento das informações dos colaboradores.
+
+- Cadastro de funcionários.
+- Identificação por número de crachá.
+- Registro de nome e cargo.
+- Consulta e gerenciamento dos colaboradores cadastrados.
+- Integração com o módulo de escalas.
+
+### 📅 Escalas
+
+Criação e gerenciamento de escalas de trabalho.
+
+- Organização de jornadas por funcionário e período.
+- Associação de funcionários aos dias de trabalho.
+- Configuração de horários de entrada e saída.
+- Registro de folgas e situações especiais.
+- Visualização organizada das escalas.
+- Geração de imagens PNG para compartilhamento.
+
+### 💊 Medicamentos
+
+Cadastro estruturado de medicamentos e produtos farmacêuticos.
+
+- Registro de nome comercial e laboratório.
+- Identificação de medicamentos genéricos, de referência e similares.
+- Suporte a múltiplos princípios ativos por medicamento.
+- Registro individual de concentrações e unidades.
+- Suporte a diferentes formas farmacêuticas.
+- Detalhamento de vias de administração, concentrações e embalagens por apresentação.
+- Registro de validade e observações.
+- Identificação da origem dos registros.
+- Controle de editabilidade.
+- Identificação única dos registros por UUID.
+
+O módulo permite representar medicamentos com diferentes composições e apresentações, sem limitar um produto a apenas um princípio ativo ou uma forma farmacêutica.
+
+### 💵 Contagem de valores
+
+Ferramenta para contagem de dinheiro em espécie.
+
+- Contagem de cédulas e moedas.
+- Organização por denominação.
+- Atualização automática dos valores.
+- Cálculo do total em tempo real.
+
+### ⚙️ Configurações
+
+Recursos para personalização da experiência de utilização.
+
+- Personalização da aparência.
+- Temas e cores de destaque.
+- Preferências armazenadas localmente.
+- Configuração de lembretes.
+- Seleção de dias e horários para notificações.
+- Gerenciamento de notificações no Android.
+
+---
 
 ## Tecnologias
 
-| Camada        | Tecnologia                                      |
-|---------------|-------------------------------------------------|
-| UI            | HTML, CSS, Bootstrap 5, JavaScript              |
-| Host          | Android WebView                                 |
-| Nativo        | Kotlin                                          |
-| Persistência  | SQLite (`DatabaseHelper` + `JavascriptInterface`) |
-| Idioma        | Português (Brasil)                              |
+O Nexo utiliza uma arquitetura híbrida: a interface é desenvolvida com tecnologias web, enquanto o aplicativo Android disponibiliza recursos nativos por meio de interfaces JavaScript-Kotlin.
+
+| Camada | Tecnologia |
+|---|---|
+| Estrutura | HTML5 |
+| Estilização | CSS3 |
+| Framework visual | Bootstrap 5 |
+| Lógica da interface | JavaScript |
+| Aplicativo Android | Kotlin |
+| Container web | Android WebView |
+| Banco de dados Android | SQLite |
+| Banco de dados Web — Medicamentos | IndexedDB |
+| Persistência Web — demais módulos | localStorage |
+| Notificações | Android Notifications + WorkManager |
+| Compartilhamento | Android Share / FileProvider |
+| Build | Gradle |
+
+---
+
+## Armazenamento de dados
+
+O Nexo utiliza armazenamento local, com tecnologias diferentes conforme o ambiente de execução.
+
+**Android**
+- SQLite para persistência dos dados.
+- Integração entre JavaScript e Kotlin por interfaces nativas.
+- Armazenamento no próprio dispositivo.
+
+**Web**
+- localStorage para os módulos que utilizam armazenamento direto no navegador.
+- IndexedDB para o módulo de medicamentos.
+- Dados mantidos no armazenamento local do navegador.
+
+Os dados não são sincronizados automaticamente entre dispositivos ou instalações diferentes.
+
+---
 
 ## Estrutura do projeto
 
-```
-app/src/main/
-├── assets/
-│   ├── css/
-│   │   └── bootstrap.min.css
-│   ├── js/
-│   │   ├── app.js              # Lógica de divergências + histórico
-│   │   ├── contagem.js         # Contagem de cédulas e moedas
-│   │   ├── historico.js
-│   │   └── bootstrap.bundle.min.js
-│   ├── images/
-│   ├── index.html              # Tela principal
-│   ├── historico.html          # Histórico de registros
-│   ├── notas.html              # Contagem de dinheiro
-│   └── sobre.html              # Sobre o app
-├── java/com/bisneto/divergencias/
-│   ├── MainActivity.kt         # WebView + bridge
-│   ├── DivergenciaBridge.kt    # Interface JS ↔ Kotlin
-│   ├── DatabaseHelper.kt       # SQLite
-│   └── Divergencia.kt          # Modelo de dados
-└── AndroidManifest.xml
+```text
+Nexo/
+├── app/
+│   └── src/
+│       └── main/
+│           ├── assets/
+│           │   ├── css/
+│           │   ├── js/
+│           │   ├── images/
+│           │   └── *.html
+│           │
+│           ├── java/
+│           │   └── com/bisneto/divergencias/
+│           │       ├── MainActivity.kt
+│           │       ├── DivergenciaBridge.kt
+│           │       ├── MedicamentosBridge.kt
+│           │       ├── DatabaseHelper.kt
+│           │       └── ...
+│           │
+│           └── AndroidManifest.xml
+│
+├── gradle/
+├── platform-tools/
+├── build.gradle.kts
+├── settings.gradle.kts
+├── gradle.properties
+├── gradlew
+├── gradlew.bat
+├── CHANGELOG.md
+└── README.md
 ```
 
-## Como compilar e instalar
+A estrutura pode evoluir conforme novos módulos e recursos forem incorporados ao projeto.
 
-### 1. Gerar o APK
+---
+
+## Executando o projeto
+
+### Requisitos
+
+Para compilar e executar a versão Android:
+
+- Android Studio ou ambiente compatível com Gradle.
+- JDK compatível com a configuração do projeto.
+- Android SDK.
+- Android SDK Platform 36.
+- Dispositivo ou emulador com Android 7.0 ou superior.
+
+### Gerar o APK de depuração
+
+Na raiz do projeto, execute:
 
 ```bash
 ./gradlew clean
 ./gradlew assembleDebug
 ```
 
-O APK fica em:
+O APK será gerado em:
 
-```
+```text
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### 2. Instalar no dispositivo
+### Instalar em um dispositivo Android
 
-Com o dispositivo conectado (USB debugging ativo):
-
-```bash
-./gradlew installDebug
-```
-
-Ou com o ADB local do projeto:
+Com a depuração USB habilitada e um dispositivo conectado:
 
 ```bash
 ./platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Interface nativa (`Android`)
+### Executar no navegador
 
-O JavaScript das páginas HTML chama os métodos expostos por `DivergenciaBridge`:
+A interface web está localizada em:
 
-| Método              | Descrição                                      |
-|---------------------|------------------------------------------------|
-| `salvar(...)`       | Insere uma divergência e retorna o ID          |
-| `listar()`          | Retorna JSON com todos os registros            |
-| `atualizar(...)`    | Atualiza um registro existente                 |
-| `excluir(id)`       | Remove o registro pelo ID                      |
+```text
+app/src/main/assets/
+```
 
-Valores monetários são tratados em **centavos** (inteiros) para evitar erros de ponto flutuante.
+Para desenvolvimento local, os arquivos podem ser servidos por um servidor HTTP.
 
-## Banco de dados
+A versão web publicada está disponível em:
 
-- Arquivo: `divergencias.db`
-- Tabela: `divergencias`
-  - `id`, `valor_original`, `quantidade`, `valor_promocional`, `divergencia`, `data_hora`
+https://hbisneto.github.io/nexos
 
-## Páginas
+**Observação:** funcionalidades que dependem de interfaces nativas Android, como notificações e compartilhamento nativo, possuem comportamento específico no aplicativo instalado.
 
-| Arquivo          | Descrição                                         |
-|------------------|---------------------------------------------------|
-| `index.html`     | Formulário de cálculo + histórico na mesma tela   |
-| `historico.html` | Lista de divergências registradas                 |
-| `notas.html`     | Contagem de cédulas (R$ 100 a R$ 2) e moedas      |
-| `sobre.html`     | Nome, versão, data de atualização e descrição     |
+---
 
-## Observações
+## Desenvolvimento
 
-- O objeto `Android` só existe dentro do WebView do app. No navegador ele não está definido.
-- A pasta `.gradle/`, `build/` e `local.properties` **não** devem ser versionadas (já estão no `.gitignore`).
-- `local.properties` contém o caminho do SDK da máquina local e não deve ir para o repositório.
+O projeto utiliza uma arquitetura modular, separando páginas, estilos, lógica JavaScript e integração nativa.
+
+Entre os princípios adotados estão:
+
+- Separação de responsabilidades entre interface, persistência e integração nativa.
+- Reutilização de componentes compartilhados.
+- Organização dos módulos de forma independente.
+- Compatibilidade entre Android WebView e navegadores modernos.
+- Migrações incrementais para preservar dados existentes.
+- Armazenamento local, sem dependência obrigatória de um servidor backend.
+
+---
+
+## Histórico de versões
+
+Consulte o arquivo [CHANGELOG.md](CHANGELOG.md) para acompanhar o histórico de alterações, melhorias e correções do projeto.
+
+---
 
 ## Licença
 
