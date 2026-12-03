@@ -52,6 +52,11 @@
         "Solução injetável", "Pó liofilizado", "Colírio", "Spray nasal", "Supositório"
     ];
 
+    const UNIDADES_EMBALAGEM = [
+        "comprimidos", "cápsulas", "frascos", "ampolas", "tubos",
+        "embalagens", "pacotes", "unidades", "mL", "g"
+    ];
+
     const VIAS_ADMIN = [
         { value: "", label: "Não informada" },
         { value: "oral", label: "Uso oral" },
@@ -79,6 +84,56 @@
         if (f.indexOf("supositório") >= 0 || f.indexOf("supositorio") >= 0) return "retal";
         return "";
     }
+
+    function unidadePadraoEmbalagem(forma) {
+        const f = (forma || "").toLowerCase();
+        if (f.indexOf("comprimido") >= 0) return "comprimidos";
+        if (f.indexOf("cápsula") >= 0 || f.indexOf("capsula") >= 0) return "cápsulas";
+        if (f.indexOf("xarope") >= 0 || f.indexOf("gotas") >= 0 || f.indexOf("solução") >= 0 || f.indexOf("solucao") >= 0 || f.indexOf("suspensão") >= 0 || f.indexOf("suspensao") >= 0)
+            return "mL";
+        if (f.indexOf("creme") >= 0 || f.indexOf("pomada") >= 0 || f.indexOf("gel") >= 0) return "tubos";
+        if (f.indexOf("injetável") >= 0 || f.indexOf("injetavel") >= 0 || f.indexOf("liofilizado") >= 0) return "frascos";
+        if (f.indexOf("supositório") >= 0 || f.indexOf("supositorio") >= 0) return "unidades";
+        return "embalagens";
+    }
+
+    function normalizarEmbalagem(e) {
+        if (e == null) return null;
+        if (typeof e === "object" && !Array.isArray(e)) {
+            const q = e.quantidade != null ? String(e.quantidade).trim() : "";
+            const u = e.unidade != null ? String(e.unidade).trim() : "";
+            if (!q && !u) return null;
+            return { quantidade: q || null, unidade: u || null };
+        }
+        const s = String(e).trim();
+        if (!s) return null;
+        // "30 comprimidos" ou só "30"
+        const m = /^(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(s);
+        if (m) {
+            return { quantidade: m[1], unidade: (m[2] || "").trim() || null };
+        }
+        return { quantidade: s, unidade: null };
+    }
+
+    function formatarEmbalagens(embs) {
+        const lista = (embs || []).map(normalizarEmbalagem).filter(Boolean);
+        if (!lista.length) return "";
+        // Agrupa por unidade
+        const porUn = {};
+        lista.forEach(function (e) {
+            const u = e.unidade || "";
+            if (!porUn[u]) porUn[u] = [];
+            if (e.quantidade) porUn[u].push(e.quantidade);
+        });
+        return Object.keys(porUn).map(function (u) {
+            const qs = porUn[u];
+            if (!qs.length) return u;
+            if (qs.length === 1) return u ? (qs[0] + " " + u) : qs[0];
+            const nums = qs.join(", ");
+            return u ? ("Embalagem com (" + nums + ") " + u) : nums;
+        }).join("; ");
+    }
+
 
     let registros = [];
     let editandoUuid = null;
@@ -169,16 +224,20 @@
      * Ex.: "Comprimido (oral) — 200 mg, 400 mg · emb. 10, 30"
      */
     function textoFormas(m) {
+        const linhas = linhasFormas(m);
+        return linhas.join(" · ");
+    }
+
+    /** Linhas descritivas por forma (para card list-group e busca). */
+    function linhasFormas(m) {
         const formas = Array.isArray(m.formas) && m.formas.length
             ? m.formas
             : (m.forma_farmaceutica ? [m.forma_farmaceutica] : []);
-        if (!formas.length) return "";
+        if (!formas.length) return [];
 
         const dpf = (m.detalhes_por_forma && typeof m.detalhes_por_forma === "object")
             ? m.detalhes_por_forma
             : {};
-
-        // Compatibilidade com quantidades_por_forma antigo
         const qpf = (m.quantidades_por_forma && typeof m.quantidades_por_forma === "object")
             ? m.quantidades_por_forma
             : {};
@@ -190,24 +249,24 @@
             const d = dpf[f] || {};
             const via = d.via || "";
             let concs = Array.isArray(d.concentracoes) ? d.concentracoes.filter(Boolean) : [];
-            let embs = Array.isArray(d.embalagens) ? d.embalagens.filter(Boolean) : [];
+            let embs = Array.isArray(d.embalagens) ? d.embalagens : [];
 
-            // legado
-            if (!embs.length && Array.isArray(qpf[f])) {
-                embs = qpf[f].map(function (q) { return String(q).trim(); }).filter(Boolean);
-            }
-            if (!embs.length && qAntigas.length && (f === "Comprimido" || f === "Cápsula")) {
-                embs = qAntigas;
-            }
+            if (!embs.length && Array.isArray(qpf[f])) embs = qpf[f];
+            if (!embs.length && qAntigas.length && (f === "Comprimido" || f === "Cápsula")) embs = qAntigas;
 
+            let texto = "Em " + f;
+            if (via) texto += " (" + via + ")";
+            texto += ":";
             const partes = [];
-            if (via) partes.push(via);
-            let texto = f + (partes.length ? " (" + partes.join(", ") + ")" : "");
-            if (concs.length) texto += " — " + concs.join(", ");
-            if (embs.length) texto += (concs.length ? " · " : " — ") + "emb. " + embs.join(", ");
+            if (concs.length) partes.push(concs.join(", "));
+            const embTxt = formatarEmbalagens(embs);
+            if (embTxt) partes.push(embTxt);
+            if (partes.length) texto += " " + partes.join(" · ");
+            else texto += " —";
             return texto;
-        }).join(" · ");
+        });
     }
+
 
     function restaurarFoco() {
         const alvo = focoAnterior && document.body.contains(focoAnterior) && !focoAnterior.disabled ? focoAnterior : btnNovo;
@@ -274,21 +333,85 @@
     }
 
     function criarCard(m) {
-        const card = el("div", "medicamento-item");
+        const card = el("div", "card medicamento-item shadow-sm");
         card.setAttribute("data-uuid", m.uuid);
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", "Ver detalhes de " + m.nome);
 
-        card.appendChild(el("div", "medicamento-nome", m.nome));
+        const body = el("div", "card-body");
 
-        const partes = [m.laboratorio, textoPrincipios(m), textoFormas(m)]
-            .filter(function (p) { return p; });
-        if (partes.length) card.appendChild(el("div", "medicamento-meta", partes.join(" · ")));
+        // Título + menu
+        const cabecalho = el("div", "medicamento-cabecalho");
+        const titulo = el("h5", "card-title medicamento-nome", m.nome);
+        cabecalho.appendChild(titulo);
 
+        const menuId = "menu-med-" + m.uuid;
+        const dropdown = el("div", "dropdown medicamento-menu");
+        dropdown.addEventListener("click", function (ev) { ev.stopPropagation(); });
+
+        const btnMenu = el("button", "btn btn-link p-1 triple-dots");
+        btnMenu.type = "button";
+        btnMenu.id = menuId;
+        btnMenu.setAttribute("data-bs-toggle", "dropdown");
+        btnMenu.setAttribute("aria-expanded", "false");
+        btnMenu.setAttribute("aria-label", "Opções de " + m.nome);
+        btnMenu.textContent = "⋮";
+
+        const ul = el("ul", "dropdown-menu dropdown-menu-end shadow");
+        ul.setAttribute("aria-labelledby", menuId);
+
+        const liEditar = document.createElement("li");
+        const btnEditar = el("button", "dropdown-item", "Editar");
+        btnEditar.type = "button";
+        if (!m.editavel) {
+            btnEditar.classList.add("disabled");
+            btnEditar.setAttribute("aria-disabled", "true");
+            btnEditar.title = "Registro bloqueado para edição";
+        } else {
+            btnEditar.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                abrirFormulario(m, btnMenu);
+            });
+        }
+        liEditar.appendChild(btnEditar);
+
+        const liExcluir = document.createElement("li");
+        const btnExcluir = el("button", "dropdown-item text-danger", "Excluir");
+        btnExcluir.type = "button";
+        if (!m.editavel) {
+            btnExcluir.classList.add("disabled");
+            btnExcluir.setAttribute("aria-disabled", "true");
+            btnExcluir.title = "Registro bloqueado para exclusão";
+        } else {
+            btnExcluir.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                confirmarExclusao(m, btnMenu);
+            });
+        }
+        liExcluir.appendChild(btnExcluir);
+
+        ul.append(liEditar, liExcluir);
+        dropdown.append(btnMenu, ul);
+        cabecalho.appendChild(dropdown);
+        body.appendChild(cabecalho);
+
+        // Texto: princípio ativo ou observações (resumo)
+        const principioTxt = textoPrincipios(m);
+        const resumo = principioTxt || (m.observacoes ? String(m.observacoes).trim() : "");
+        if (resumo) {
+            const p = el("p", "card-text medicamento-principio", resumo);
+            body.appendChild(p);
+        }
+
+        // Badges compactas no body
         const badges = el("div", "medicamento-badges");
-        if (m.generico === true) badges.appendChild(criarBadge("G", "text-bg-warning"));
-        if (m.generico === false) badges.appendChild(criarBadge("Não genérico", "text-bg-secondary"));
+        if (m.generico === true) badges.appendChild(criarBadge("Genérico", "text-bg-success"));
+        else if (m.generico === false) badges.appendChild(criarBadge("Não genérico", "text-bg-secondary"));
         if (m.referencia === true) badges.appendChild(criarBadge("Referência", "text-bg-primary"));
         if (m.similar === true) badges.appendChild(criarBadge("Similar", "text-bg-info"));
-        // if (m.generico === true) badges.appendChild(criarBadge("Genérico", "text-bg-success"));
         if (m.validade) {
             const vencido = m.validade < S.hojeCivil();
             badges.appendChild(criarBadge(
@@ -298,33 +421,40 @@
         }
         if (m.origem === "importado") badges.appendChild(criarBadge("Importado", "text-bg-primary"));
         if (!m.editavel) badges.appendChild(criarBadge("Bloqueado", "text-bg-dark"));
-        if (badges.childNodes.length) card.appendChild(badges);
+        if (badges.childNodes.length) body.appendChild(badges);
 
-        const acoes = el("div", "medicamento-acoes");
+        card.appendChild(body);
 
-        const btnDetalhes = el("button", "btn btn-outline-secondary btn-sm", "Detalhes");
-        btnDetalhes.type = "button";
-        btnDetalhes.setAttribute("aria-label", "Ver detalhes de " + m.nome);
-        btnDetalhes.addEventListener("click", function () { abrirDetalhes(m.uuid, btnDetalhes); });
+        // list-group: laboratório + formas detalhadas
+        const lista = el("ul", "list-group list-group-flush");
+        const lab = m.laboratorio ? String(m.laboratorio).trim() : "";
+        if (lab) {
+            const liLab = el("li", "list-group-item", lab);
+            lista.appendChild(liLab);
+        }
+        const linhas = linhasFormas(m);
+        if (linhas.length) {
+            linhas.forEach(function (linha) {
+                lista.appendChild(el("li", "list-group-item", linha));
+            });
+        } else if (!lab) {
+            lista.appendChild(el("li", "list-group-item text-muted", "Sem formas cadastradas"));
+        }
+        card.appendChild(lista);
 
-        const btnEditar = el("button", "btn btn-outline-primary btn-sm", "Editar");
-        btnEditar.type = "button";
-        btnEditar.setAttribute("aria-label", "Editar " + m.nome);
-        btnEditar.disabled = !m.editavel;
-        if (!m.editavel) btnEditar.title = "Registro bloqueado para edição";
-        btnEditar.addEventListener("click", function () { abrirFormulario(m, btnEditar); });
+        card.addEventListener("click", function () {
+            abrirDetalhes(m.uuid, card);
+        });
+        card.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                abrirDetalhes(m.uuid, card);
+            }
+        });
 
-        const btnExcluir = el("button", "btn btn-outline-danger btn-sm", "Excluir");
-        btnExcluir.type = "button";
-        btnExcluir.setAttribute("aria-label", "Excluir " + m.nome);
-        btnExcluir.disabled = !m.editavel;
-        if (!m.editavel) btnExcluir.title = "Registro bloqueado para exclusão";
-        btnExcluir.addEventListener("click", function () { confirmarExclusao(m, btnExcluir); });
-
-        acoes.append(btnDetalhes, btnEditar, btnExcluir);
-        card.appendChild(acoes);
         return card;
     }
+
 
     function renderizar() {
         listaEl.replaceChildren();
@@ -471,6 +601,62 @@
         return row;
     }
 
+    function criarLinhaEmbalagem(listaEl, forma, dados) {
+        dados = normalizarEmbalagem(dados) || { quantidade: "", unidade: unidadePadraoEmbalagem(forma) };
+        const row = document.createElement("div");
+        row.className = "embalagem-row";
+
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "form-control form-control-sm forma-emb-qtd";
+        inp.placeholder = "Ex.: 30";
+        inp.maxLength = 12;
+        inp.inputMode = "decimal";
+        inp.value = dados.quantidade || "";
+        inp.autocomplete = "off";
+
+        const sel = document.createElement("select");
+        sel.className = "form-select form-select-sm forma-emb-unidade";
+        const optVazio = document.createElement("option");
+        optVazio.value = "";
+        optVazio.textContent = "—";
+        sel.appendChild(optVazio);
+        UNIDADES_EMBALAGEM.forEach(function (u) {
+            const o = document.createElement("option");
+            o.value = u;
+            o.textContent = u;
+            if (u === (dados.unidade || "")) o.selected = true;
+            sel.appendChild(o);
+        });
+        if (dados.unidade && UNIDADES_EMBALAGEM.indexOf(dados.unidade) < 0) {
+            const o = document.createElement("option");
+            o.value = dados.unidade;
+            o.textContent = dados.unidade;
+            o.selected = true;
+            sel.appendChild(o);
+        }
+        if (!sel.value && unidadePadraoEmbalagem(forma)) {
+            sel.value = unidadePadraoEmbalagem(forma);
+        }
+
+        const btnRem = document.createElement("button");
+        btnRem.type = "button";
+        btnRem.className = "btn-remover-linha";
+        btnRem.title = "Remover";
+        btnRem.setAttribute("aria-label", "Remover embalagem");
+        btnRem.textContent = "×";
+        btnRem.addEventListener("click", function () {
+            row.remove();
+            if (listaEl.children.length === 0) {
+                listaEl.appendChild(criarLinhaEmbalagem(listaEl, forma, null));
+            }
+        });
+
+        row.append(inp, sel, btnRem);
+        return row;
+    }
+
+
     function montarGrupoFormas() {
         grupoFormasEl.replaceChildren();
         FORMAS_DISPONIVEIS.forEach(function (nome, i) {
@@ -552,7 +738,7 @@
             embLista.className = "forma-quantidades-lista forma-emb-lista";
 
             btnAddEmb.addEventListener("click", function () {
-                embLista.appendChild(criarLinhaOpcao(embLista, placeholderEmbalagem(nome), "", "forma-emb-valor"));
+                embLista.appendChild(criarLinhaEmbalagem(embLista, nome, null));
             });
 
             cb.addEventListener("change", function () {
@@ -562,7 +748,7 @@
                         concLista.appendChild(criarLinhaOpcao(concLista, placeholderConcentracao(nome), "", "forma-conc-valor"));
                     }
                     if (embLista.children.length === 0) {
-                        embLista.appendChild(criarLinhaOpcao(embLista, placeholderEmbalagem(nome), "", "forma-emb-valor"));
+                        embLista.appendChild(criarLinhaEmbalagem(embLista, nome, null));
                     }
                 } else {
                     det.classList.add("d-none");
@@ -605,9 +791,9 @@
                 concs.forEach(function (c) {
                     concLista.appendChild(criarLinhaOpcao(concLista, placeholderConcentracao(forma), c, "forma-conc-valor"));
                 });
-                const embs = Array.isArray(d.embalagens) && d.embalagens.length ? d.embalagens : [""];
+                const embs = Array.isArray(d.embalagens) && d.embalagens.length ? d.embalagens : [null];
                 embs.forEach(function (e) {
-                    embLista.appendChild(criarLinhaOpcao(embLista, placeholderEmbalagem(forma), e, "forma-emb-valor"));
+                    embLista.appendChild(criarLinhaEmbalagem(embLista, forma, e));
                 });
             } else {
                 det.classList.add("d-none");
@@ -636,9 +822,11 @@
             });
 
             const embalagens = [];
-            item.querySelectorAll(".forma-emb-valor").forEach(function (inp) {
-                const v = (inp.value || "").trim();
-                if (v) embalagens.push(v);
+            item.querySelectorAll(".embalagem-row").forEach(function (row) {
+                const q = (row.querySelector(".forma-emb-qtd") && row.querySelector(".forma-emb-qtd").value || "").trim();
+                const u = (row.querySelector(".forma-emb-unidade") && row.querySelector(".forma-emb-unidade").value || "").trim();
+                if (!q && !u) return;
+                embalagens.push({ quantidade: q || null, unidade: u || null });
             });
 
             detalhes_por_forma[forma] = {

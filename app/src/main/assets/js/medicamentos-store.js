@@ -139,7 +139,20 @@
                     ? d.concentracoes.filter(function (q) { return q != null && String(q).trim() !== ""; }).map(function (q) { return String(q).trim(); })
                     : [];
                 const embalagens = Array.isArray(d.embalagens)
-                    ? d.embalagens.filter(function (q) { return q != null && String(q).trim() !== ""; }).map(function (q) { return String(q).trim(); })
+                    ? d.embalagens.map(function (q) {
+                        if (q == null) return null;
+                        if (typeof q === "object" && !Array.isArray(q)) {
+                            const qq = q.quantidade != null ? String(q.quantidade).trim() : "";
+                            const uu = q.unidade != null ? String(q.unidade).trim() : "";
+                            if (!qq && !uu) return null;
+                            return { quantidade: qq || null, unidade: uu || null };
+                        }
+                        const s = String(q).trim();
+                        if (!s) return null;
+                        const m = /^(\d+(?:[.,]\d+)?)\s*(.*)$/.exec(s);
+                        if (m) return { quantidade: m[1], unidade: (m[2] || "").trim() || null };
+                        return { quantidade: s, unidade: null };
+                    }).filter(Boolean)
                     : [];
                 const via = (d.via && String(d.via).trim()) ? String(d.via).trim() : null;
                 dpf[forma] = { via: via, concentracoes: concentracoes, embalagens: embalagens };
